@@ -31,3 +31,12 @@
 *.log
 .DS_Store
 Thumbs.db
+
+# Local tooling and credentials
+/.venv/
+/venv/
+/node_modules/
+/.codex/config.local.toml
+/.env
+/.env.*
+!/.env.example
