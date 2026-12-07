@@ -25,6 +25,7 @@
 /*.opendb
 /*.VC.db
 /.vscode/settings.json
+/.vscode/launch.json
 
 # Editor and OS artifacts
 *.log
