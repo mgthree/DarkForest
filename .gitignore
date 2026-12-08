@@ -29,6 +29,12 @@
 
 # Editor and OS artifacts
 *.log
+*.tmp
+*.temp
+*.bak
+*.orig
+/.cache/
+/Abnormality-References/
 .DS_Store
 Thumbs.db
 
@@ -40,3 +46,8 @@ Thumbs.db
 /.env
 /.env.*
 !/.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.keystore

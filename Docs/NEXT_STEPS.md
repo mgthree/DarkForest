@@ -1,0 +1,28 @@
+# 明日开发启动
+
+使用 Unity **2022.3.60f1c1** 打开工程，在项目窗口打开 [BlackForestRooms](../Assets/Game/Rooms/BlackForestRooms.unity)。进入播放模式后从 Room01 出生，用方向键或 A/D 移动、空格跳跃，沿 Room01 ⇄ Room02 ⇄ Room03 双向试玩。
+
+## 场景入口
+
+| 场景 | 用途 |
+| --- | --- |
+| [BlackForestRooms](../Assets/Game/Rooms/BlackForestRooms.unity) | 三房间入口、正常通行和大鸟观察 |
+| [BlackForestGraybox](../Assets/Game/Tests/BlackForestGraybox/BlackForestGraybox.unity) | 黑森林原灰盒与构图基线 |
+| [BigBirdTest](../Assets/Game/Tests/BigBirdTest.unity) | 低速步态、长爪、灯笼与眼睛 |
+| [AtmosphereTest](../Assets/Game/Tests/AtmosphereTest.unity) | 视野遮挡、暗化和恢复、局部光 |
+| [RenderingTest](../Assets/Game/Tests/RenderingTest/RenderingTest.unity) | 深度切片、调色板和静态阴影 |
+| [PlayerTest](../Assets/Game/Tests/PlayerTest.unity) | 基础移动和跳跃 |
+
+## 重要代码
+
+- 换房与相机由 [RoomWorld.cs](../Assets/Game/Rooms/RoomWorld.cs) 调度。房间源数据和深度图章在 [RoomData.cs](../Assets/Game/LevelEditor/RoomData.cs) 与 [DepthStamp.cs](../Assets/Game/LevelEditor/DepthStamp.cs)。从 **工具 → Abnormality → 房间编辑器** 打开房间。
+- 渲染入口是 [RoomRaster.cs](../Assets/Game/LevelEditor/RoomRaster.cs)、[SliceShadowBaker.cs](../Assets/Game/Tests/RenderingTest/SliceShadowBaker.cs) 和 [DataPaletteUnlit.shader](../Assets/Game/Tests/RenderingTest/DataPaletteUnlit.shader)。
+- 大鸟支撑、步态、感知和环境分别从 [BodyChunk.cs](../Assets/Game/Creatures/BigBird/BodyChunk.cs)、[BigBirdGait.cs](../Assets/Game/Creatures/BigBird/BigBirdGait.cs)、[VisionSensor.cs](../Assets/Game/Creatures/BigBird/VisionSensor.cs) 和 [BigBirdAtmosphereController.cs](../Assets/Game/Creatures/BigBird/BigBirdAtmosphereController.cs) 入手。[Inspector 基线](Design/BigBird.md)
+
+## 开发优先级
+
+1. **正式美术导入。** 先在独立测试场景用一套手绘眼球、躯干或植被 PNG 走通导入、遮罩、点采样与挂点检查。原始图和调试资产分别保留。[导入规范](Design/RenderingAndRoomEditor.md)
+2. **地编与构图。** 由开发者用 Room Editor 绘制正式房间。优先验证三个画面之间的尺度、光调、深度衔接，以及道路、出入口、可跳平台的可读性。
+3. **体验打磨。** 完整往返三间房，确认落点、相机、玩家跳跃、大鸟视线与魅惑恢复节奏。低台停步、长爪立面重叠和首进房的烘焙开销一起记录，等美术定版后再决定是否调整。
+
+当前房间只保留单次游玩会话内状态。关闭场景后从 Room01 重新开始。门口视觉提示、跨会话存档、多屏相机、碰撞遮罩同步仍待完善。[完整收工记录](Devlogs/2026-12-08.md)
