@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-internal static class SliceShadowBaker
+public static class SliceShadowBaker
 {
     public const int LayerCount = 30;
 
@@ -49,7 +49,7 @@ internal static class SliceShadowBaker
             {
                 if (geometry[depth][i] && pixels[i].a == 0)
                     pixels[i] = new Color32((byte)depth, materials[depth][i],
-                        (byte)(shadows[depth][i] ? 0 : 1), 255);
+                        (byte)(shadows != null && shadows[depth][i] ? 0 : 1), 255);
             }
         }
         return pixels;

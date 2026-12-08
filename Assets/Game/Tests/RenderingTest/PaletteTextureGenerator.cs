@@ -91,11 +91,21 @@ public sealed class PaletteTextureGenerator : MonoBehaviour
     private Texture2D GeneratePalette()
     {
         var colors = new[] { material0, material1, material2, material3 };
+        var rows = new Color32[RowCount];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            rows[i * 2] = colors[i].shadow;
+            rows[i * 2 + 1] = colors[i].lit;
+        }
+        return GeneratePalette(rows, farFogColor);
+    }
+
+    public static Texture2D GeneratePalette(Color32[] nearColors, Color32 farFogColor)
+    {
         var pixels = new Color32[DepthCount * RowCount];
         for (int row = 0; row < RowCount; row++)
         {
-            MaterialColors pair = colors[row / 2];
-            Color32 nearColor = row % 2 == 0 ? pair.shadow : pair.lit;
+            Color32 nearColor = nearColors[row];
             for (int depth = 0; depth < DepthCount; depth++)
             {
                 float fog = depth / (DepthCount - 1f);
