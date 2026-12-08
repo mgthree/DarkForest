@@ -52,16 +52,28 @@ public sealed class RoomData : ScriptableObject, IRoomTerrainQuery
     [SerializeField, HideInInspector] private CollisionMode collisionMode;
     [SerializeField, HideInInspector] private byte[] collisionCells;
     [SerializeField, HideInInspector] private Decoration[] decorations = Array.Empty<Decoration>();
+    [SerializeField, HideInInspector] private List<StampInstance> stamps = new List<StampInstance>();
 
     public int OutputScale => output == OutputSize.Pixels960x540 ? 3 : 4;
     public OutputSize Resolution { get => output; set => output = value; }
     public IReadOnlyList<Decoration> Decorations => decorations;
+    public IReadOnlyList<StampInstance> Stamps => stamps;
+
+    public int AddStamp(StampInstance stamp)
+    {
+        stamps.Add(stamp);
+        return stamps.Count - 1;
+    }
+
+    public void SetStamp(int index, StampInstance stamp) => stamps[index] = stamp;
+    public void RemoveStamp(int index) => stamps.RemoveAt(index);
     public Vector2Int ProjectionOffset => Vector2Int.RoundToInt(lightDirection.normalized * projectionPixels * (OutputScale / 3f));
     public Texture2D CreatePalette() => PaletteTextureGenerator.GeneratePalette(paletteRows, fogColor);
     public bool IsHidden(int depth) => slices[depth]?.hidden ?? false;
     public bool IsLocked(int depth) => slices[depth]?.locked ?? false;
     public void SetHidden(int depth, bool value) => GetSlice(depth).hidden = value;
     public void SetLocked(int depth, bool value) => GetSlice(depth).locked = value;
+    public bool HasPaintData(int depth) => (slices[depth]?.cells?.Length ?? 0) != 0;
 
     public byte GetCell(int depth, int x, int y)
     {
@@ -82,6 +94,14 @@ public sealed class RoomData : ScriptableObject, IRoomTerrainQuery
 
     public bool IsSolid(Vector2Int cell) => InBounds(cell.x, cell.y) &&
         collisionCells != null && collisionCells.Length == Width * Height && collisionCells[cell.y * Width + cell.x] != 0;
+
+    public void SetCollisionCells(byte[] cells)
+    {
+        if (cells == null || cells.Length != Width * Height)
+            throw new ArgumentException("Collision mask must match the room grid.", nameof(cells));
+        collisionMode = CollisionMode.Manual;
+        collisionCells = (byte[])cells.Clone();
+    }
 
     private Slice GetSlice(int depth)
     {

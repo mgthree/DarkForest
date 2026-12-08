@@ -4,6 +4,12 @@ Shader "Abnormality/RenderingTest/DataPaletteUnlit"
     {
         [PerRendererData] _MainTex ("Data Texture", 2D) = "white" {}
         _PaletteTex ("Palette Texture", 2D) = "white" {}
+        _DarkPaletteTex ("Dark Palette", 2D) = "white" {}
+        _Atmosphere ("Atmosphere", Range(0,1)) = 0
+        _LanternPosition ("Lantern Position", Vector) = (0,0,0,0)
+        _LanternColor ("Lantern Color", Color) = (1,0.7,0.4,1)
+        _LanternRadius ("Lantern Radius", Float) = 1
+        _LanternStrength ("Lantern Strength", Float) = 0
         _PreviewMode ("Preview Mode", Float) = 2
     }
 
@@ -28,9 +34,16 @@ Shader "Abnormality/RenderingTest/DataPaletteUnlit"
             SAMPLER(sampler_MainTex);
             TEXTURE2D(_PaletteTex);
             SAMPLER(sampler_PaletteTex);
+            TEXTURE2D(_DarkPaletteTex);
+            SAMPLER(sampler_DarkPaletteTex);
 
             CBUFFER_START(UnityPerMaterial)
                 float _PreviewMode;
+                float _Atmosphere;
+                float4 _LanternPosition;
+                float4 _LanternColor;
+                float _LanternRadius;
+                float _LanternStrength;
             CBUFFER_END
 
             struct Attributes
@@ -43,6 +56,7 @@ Shader "Abnormality/RenderingTest/DataPaletteUnlit"
             {
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
+                float2 positionWS : TEXCOORD1;
             };
 
             Varyings Vert(Attributes input)
@@ -50,6 +64,7 @@ Shader "Abnormality/RenderingTest/DataPaletteUnlit"
                 Varyings output;
                 output.positionCS = TransformObjectToHClip(input.positionOS);
                 output.uv = input.uv;
+                output.positionWS = TransformObjectToWorld(input.positionOS).xy;
                 return output;
             }
 
@@ -72,6 +87,17 @@ Shader "Abnormality/RenderingTest/DataPaletteUnlit"
                 }
 
                 float3 color = SAMPLE_TEXTURE2D(_PaletteTex, sampler_PaletteTex, paletteUV).rgb;
+                if (_Atmosphere > 0.0)
+                {
+                    float3 dark = SAMPLE_TEXTURE2D(_DarkPaletteTex, sampler_DarkPaletteTex, paletteUV).rgb;
+                    color = lerp(color, dark, _Atmosphere);
+                }
+                if (_LanternStrength > 0.0)
+                {
+                    float falloff = saturate(1.0 - distance(input.positionWS, _LanternPosition.xy) / max(0.001, _LanternRadius));
+                    float depthWeight = lerp(1.0, 0.25, depth / 29.0);
+                    color += _LanternColor.rgb * falloff * falloff * _LanternStrength * depthWeight;
+                }
                 return float4(color, data.a);
             }
             ENDHLSL

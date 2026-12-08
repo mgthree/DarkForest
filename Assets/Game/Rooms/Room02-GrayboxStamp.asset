@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a70f645e869df3a4b8d46cf59f99b2f9, type: 3}
+  m_Name: Room02-GrayboxStamp
+  m_EditorClassIdentifier: 
+  pixelsPerCell: 3
+  sections:
+  - depthOffset: 0
+    alphaMask: {fileID: 2800000, guid: c30d604b0c2c85240af4639662b58216, type: 3}
+    material: 0
+  - depthOffset: 0
+    alphaMask: {fileID: 2800000, guid: 3623e0af48634c449853b00da782d959, type: 3}
+    material: 3
+  - depthOffset: 1
+    alphaMask: {fileID: 2800000, guid: ae26e806a1d34574188bf0f9c5b74663, type: 3}
+    material: 0
+  - depthOffset: 2
+    alphaMask: {fileID: 2800000, guid: 6dea52ea09c3b524ab342ccb24bd4a49, type: 3}
+    material: 1
+  - depthOffset: 3
+    alphaMask: {fileID: 2800000, guid: 02a80e2e0c7994b4fb28a923921b7df0, type: 3}
+    material: 3
+  - depthOffset: 4
+    alphaMask: {fileID: 2800000, guid: 09832199988e0ba44947ff51761624c1, type: 3}
+    material: 3
+  - depthOffset: 5
+    alphaMask: {fileID: 2800000, guid: da0cafb201c091b45ae70f0c389f6db0, type: 3}
+    material: 3
+  - depthOffset: 6
+    alphaMask: {fileID: 2800000, guid: 3227508a305f63f4ab02c99008a395b6, type: 3}
+    material: 2
+  - depthOffset: 6
+    alphaMask: {fileID: 2800000, guid: e1eddc38e4c4b684bada7ad0f1b62f13, type: 3}
+    material: 3
+  - depthOffset: 7
+    alphaMask: {fileID: 2800000, guid: 2ca38dff3a3287048b11a79bbfeed43c, type: 3}
+    material: 0
+  - depthOffset: 7
+    alphaMask: {fileID: 2800000, guid: 3a8263ab58b44b3468569e2a310df66e, type: 3}
+    material: 2
+  - depthOffset: 8
+    alphaMask: {fileID: 2800000, guid: 2e4b0a9d26f1f22499f228878a76915c, type: 3}
+    material: 2
+  - depthOffset: 9
+    alphaMask: {fileID: 2800000, guid: 591287b2c82760346ac01cfb61403a9f, type: 3}
+    material: 1
+  - depthOffset: 9
+    alphaMask: {fileID: 2800000, guid: 913456b5afd7f094097304ad80a66184, type: 3}
+    material: 2
+  - depthOffset: 12
+    alphaMask: {fileID: 2800000, guid: 0f9e62db26453fd419e6db5c5393eae6, type: 3}
+    material: 1
+  - depthOffset: 13
+    alphaMask: {fileID: 2800000, guid: c70c3800d9a459040b7fc19e31ec26c8, type: 3}
+    material: 1
+  - depthOffset: 16
+    alphaMask: {fileID: 2800000, guid: 9891f63e1d019df4191785040470d00f, type: 3}
+    material: 1
+  - depthOffset: 17
+    alphaMask: {fileID: 2800000, guid: 4f1af1c6bb15ba14c9316b08bed2697a, type: 3}
+    material: 1
+  - depthOffset: 19
+    alphaMask: {fileID: 2800000, guid: dfbc4b4cceac4cf41a6a3b70e6a25765, type: 3}
+    material: 0
+  - depthOffset: 20
+    alphaMask: {fileID: 2800000, guid: e395078493e32ec46bb495b66f2ea67e, type: 3}
+    material: 0
+  - depthOffset: 20
+    alphaMask: {fileID: 2800000, guid: 2b1e03f531c0260498dbbd41f0eaa7b2, type: 3}
+    material: 1
+  - depthOffset: 21
+    alphaMask: {fileID: 2800000, guid: 3c7f33e962fdf744ca72bf221b73bde9, type: 3}
+    material: 0
+  - depthOffset: 22
+    alphaMask: {fileID: 2800000, guid: c01cf0c53b588394fb79ac5f7154dd65, type: 3}
+    material: 0
+  - depthOffset: 23
+    alphaMask: {fileID: 2800000, guid: 3a851d2b6f6b404458791a0cc912500b, type: 3}
+    material: 0
+  - depthOffset: 24
+    alphaMask: {fileID: 2800000, guid: 8881cc5d95c7393409782fba9d1ae926, type: 3}
+    material: 0
+  - depthOffset: 25
+    alphaMask: {fileID: 2800000, guid: a18225b4017e18d4aa6b0429d56b54f2, type: 3}
+    material: 0
+  - depthOffset: 26
+    alphaMask: {fileID: 2800000, guid: e79319d632bb35a43b4f6417893aaffe, type: 3}
+    material: 0
+  - depthOffset: 27
+    alphaMask: {fileID: 2800000, guid: f2c84b599a4de2643a6560c1692dacf7, type: 3}
+    material: 0
+  - depthOffset: 29
+    alphaMask: {fileID: 2800000, guid: e4aa997c04e371a479f0de72f0c46dd4, type: 3}
+    material: 0

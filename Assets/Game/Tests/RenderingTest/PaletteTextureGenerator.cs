@@ -46,6 +46,21 @@ public sealed class PaletteTextureGenerator : MonoBehaviour
     private GameObject preview;
     private bool needsRebuild;
 
+    public Texture2D NormalPalette => palette;
+
+    public void SetAtmosphere(Texture2D darkPalette, float blend, Vector2 lightPosition, Color lightColor,
+        float radius, float strength)
+    {
+        if (material == null)
+            return;
+        material.SetTexture("_DarkPaletteTex", darkPalette);
+        material.SetFloat("_Atmosphere", darkPalette != null ? Mathf.Clamp01(blend) : 0f);
+        material.SetVector("_LanternPosition", new Vector4(lightPosition.x, lightPosition.y, 0f, 0f));
+        material.SetColor("_LanternColor", lightColor);
+        material.SetFloat("_LanternRadius", radius);
+        material.SetFloat("_LanternStrength", strength);
+    }
+
     private void OnEnable()
     {
         generator = GetComponent<DataTextureGenerator>();
@@ -71,7 +86,7 @@ public sealed class PaletteTextureGenerator : MonoBehaviour
         if (source == null || previewShader == null)
             return;
 
-        palette = GeneratePalette();
+        palette = generator.RoomDefinition != null ? generator.RoomDefinition.CreatePalette() : GeneratePalette();
         material = new Material(previewShader) { hideFlags = HideFlags.HideAndDontSave };
         material.SetTexture("_PaletteTex", palette);
         material.SetFloat("_PreviewMode", maskMode ? (float)PreviewMode.RawData : (float)previewMode);

@@ -29,6 +29,7 @@ public sealed class DataTextureGenerator : MonoBehaviour
     }
 
     [SerializeField] private Resolution resolution;
+    [SerializeField] private RoomData roomDefinition;
     [SerializeField, Tooltip("光线投向远层的方向。X 向右，Y 向上。")]
     private Vector2 lightDirection = new Vector2(1f, -1f);
     [SerializeField, Range(0f, 64f), Tooltip("以 960×540 为基准的每层投影距离（像素）。")]
@@ -46,6 +47,7 @@ public sealed class DataTextureGenerator : MonoBehaviour
     public Texture2D DataTexture { get; private set; }
     public double LastBakeMilliseconds { get; private set; }
     public Vector2Int LastOffset { get; private set; }
+    public RoomData RoomDefinition => roomDefinition;
 
     private bool[][] geometry;
     private bool[][] shadows;
@@ -53,11 +55,29 @@ public sealed class DataTextureGenerator : MonoBehaviour
     private int maskDepth = -1;
     private bool maskShowsShadow;
 
-    private void OnEnable() => Bake();
+    private void OnEnable()
+    {
+        if (DataTexture == null)
+            Bake();
+    }
 
     public void Bake()
     {
         var timer = Stopwatch.StartNew();
+        if (roomDefinition != null)
+        {
+            int roomScale = roomDefinition.OutputScale;
+            int roomWidth = RoomData.Width * roomScale;
+            int roomHeight = RoomData.Height * roomScale;
+            LastOffset = roomDefinition.ProjectionOffset;
+            RoomRaster.Build(roomDefinition, roomScale, true, out geometry, out byte[][] roomMaterials);
+            shadows = SliceShadowBaker.BakeShadows(geometry, roomWidth, roomHeight, LastOffset);
+            Color32[] roomPixels = SliceShadowBaker.Compose(geometry, roomMaterials, shadows, roomWidth * roomHeight);
+            ReleaseTextures();
+            DataTexture = CreateTexture(roomWidth, roomHeight, roomDefinition.name + " RGBA", roomPixels);
+            LastBakeMilliseconds = timer.Elapsed.TotalMilliseconds;
+            return;
+        }
         int width = resolution == Resolution.Pixels1280x720 ? 1280 : ReferenceWidth;
         int height = resolution == Resolution.Pixels1280x720 ? 720 : ReferenceHeight;
         int pixelCount = width * height;
@@ -167,9 +187,16 @@ public sealed class DataTextureGenerator : MonoBehaviour
 
     private void OnDisable()
     {
+        if (Application.isPlaying && roomDefinition != null)
+            return;
         ReleaseTextures();
         geometry = null;
         shadows = null;
+    }
+
+    private void OnDestroy()
+    {
+        ReleaseTextures();
     }
 
     private void ReleaseTextures()

@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-public sealed class RoomEditorWindow : EditorWindow
+public sealed partial class RoomEditorWindow : EditorWindow
 {
     [SerializeField] private RoomData room;
     [SerializeField] private int depth;
@@ -40,6 +40,12 @@ public sealed class RoomEditorWindow : EditorWindow
     }
 
     private void OnUndo()
+    {
+        selectedStamp = -1;
+        InvalidatePreview();
+    }
+
+    private void InvalidatePreview()
     {
         preview.InvalidateBake();
         previewDirty = true;
@@ -112,6 +118,7 @@ public sealed class RoomEditorWindow : EditorWindow
     private void SelectRoom(RoomData asset)
     {
         room = asset;
+        selectedStamp = -1;
         preview.Release();
         previewDirty = true;
         pan = Vector2.zero;
@@ -124,11 +131,16 @@ public sealed class RoomEditorWindow : EditorWindow
         using (new EditorGUILayout.VerticalScope(GUILayout.Width(154), GUILayout.ExpandHeight(true)))
         {
             GUILayout.Label("深度切片", EditorStyles.boldLabel);
+            int space = EditorGUILayout.Popup(layerSpace, new[] { "全部 30 层", "前景 · 0–9", "中景 · 10–19", "远景 · 20–29" });
+            if (space != layerSpace)
+                SelectLayerSpace(space);
+            int first = layerSpace == 0 ? 0 : (layerSpace - 1) * 10;
+            int end = layerSpace == 0 ? RoomData.DepthCount : first + 10;
             using (var scroll = new EditorGUILayout.ScrollViewScope(layersScroll))
             {
                 layersScroll = scroll.scrollPosition;
                 using (new EditorGUI.DisabledScope(room == null))
-                for (int i = 0; i < RoomData.DepthCount; i++)
+                for (int i = first; i < end; i++)
                 {
                     using (new EditorGUILayout.HorizontalScope())
                     {
@@ -165,11 +177,16 @@ public sealed class RoomEditorWindow : EditorWindow
     {
         using (new EditorGUILayout.VerticalScope(GUILayout.Width(166), GUILayout.ExpandHeight(true)))
         {
-            GUILayout.Label("画笔", EditorStyles.boldLabel);
-            erase = GUILayout.Toolbar(erase ? 1 : 0, new[] { "绘制", "擦除" }) == 1;
-            radius = EditorGUILayout.IntSlider("半径", radius, 0, 24);
-            using (new EditorGUI.DisabledScope(erase))
-                paintMaterial = EditorGUILayout.Popup("材质", paintMaterial, new[] { "材质 0", "材质 1", "材质 2", "材质 3" });
+            stampMode = GUILayout.Toolbar(stampMode ? 1 : 0, new[] { "画笔", "深度图章" }) == 1;
+            if (stampMode)
+                DrawStampTools();
+            else
+            {
+                erase = GUILayout.Toolbar(erase ? 1 : 0, new[] { "绘制", "擦除" }) == 1;
+                radius = EditorGUILayout.IntSlider("半径", radius, 0, 24);
+                using (new EditorGUI.DisabledScope(erase))
+                    paintMaterial = EditorGUILayout.Popup("材质", paintMaterial, new[] { "材质 0", "材质 1", "材质 2", "材质 3" });
+            }
             GUILayout.Space(10);
             GUILayout.Label("输出与预览", EditorStyles.boldLabel);
             if (room != null)
@@ -181,7 +198,7 @@ public sealed class RoomEditorWindow : EditorWindow
                     Undo.RecordObject(room, "调整输出分辨率");
                     room.Resolution = resolution;
                     EditorUtility.SetDirty(room);
-                    OnUndo();
+                    InvalidatePreview();
                 }
                 EditorGUILayout.HelpBox(preview.HasBake ? "已预览烘焙阴影。隐藏切片仍参与投影。" :
                     "当前为受光预览。绘制后可重新烘焙阴影。", MessageType.Info);
@@ -223,7 +240,9 @@ public sealed class RoomEditorWindow : EditorWindow
         if (preview.Texture != null)
             GUI.DrawTexture(image, preview.Texture, ScaleMode.StretchToFill, true);
         Vector2 pointer = Event.current.mousePosition;
-        if (image.Contains(pointer) && !room.IsHidden(depth) && !room.IsLocked(depth))
+        if (stampMode)
+            DrawStampBounds(image);
+        else if (image.Contains(pointer) && !room.IsHidden(depth) && !room.IsLocked(depth))
         {
             float cellSize = image.width / RoomData.Width;
             Vector2 center = pointer;
@@ -256,6 +275,11 @@ public sealed class RoomEditorWindow : EditorWindow
         {
             if (evt.button == 2)
                 panning = true;
+            else if (evt.button == 0 && image.Contains(evt.mousePosition) && stampMode)
+            {
+                BeginStampAction(image, evt.mousePosition);
+                evt.Use();
+            }
             else if (evt.button == 0 && image.Contains(evt.mousePosition) && !room.IsHidden(depth) && !room.IsLocked(depth))
             {
                 Undo.RegisterCompleteObjectUndo(room, erase ? "擦除地形" : "绘制地形");
@@ -263,10 +287,11 @@ public sealed class RoomEditorWindow : EditorWindow
                 previousCell = CanvasCell(image, evt.mousePosition);
                 PaintLine(previousCell, previousCell);
             }
-            if (stroking || panning)
+            if (stroking || panning || movingStamp)
             {
                 GUIUtility.hotControl = control;
-                evt.Use();
+                if (evt.type != EventType.Used)
+                    evt.Use();
             }
         }
         if (GUIUtility.hotControl != control)
@@ -275,6 +300,16 @@ public sealed class RoomEditorWindow : EditorWindow
         {
             if (panning)
                 pan += evt.delta;
+            else if (movingStamp && HasSelection)
+            {
+                StampInstance stamp = room.Stamps[selectedStamp];
+                stamp.origin = CanvasCell(image, evt.mousePosition) - moveOffset;
+                if (stamp.origin != room.Stamps[selectedStamp].origin && CanEditStamp(stamp))
+                {
+                    room.SetStamp(selectedStamp, stamp);
+                    StampChanged();
+                }
+            }
             else if (stroking && inside)
             {
                 var cell = CanvasCell(image, evt.mousePosition);
@@ -286,6 +321,7 @@ public sealed class RoomEditorWindow : EditorWindow
         else if (evt.type == EventType.MouseUp)
         {
             stroking = panning = false;
+            movingStamp = false;
             GUIUtility.hotControl = 0;
             evt.Use();
         }

@@ -31,43 +31,12 @@ internal sealed class RoomPreview
             material.SetTexture("_PaletteTex", palette);
         }
 
-        bool native = bake || shadows != null;
+        bool native = bake || shadows != null || room.Stamps.Count > 0;
         int stride = native ? scale : 1;
         int rasterWidth = RoomData.Width * stride;
         int rasterHeight = RoomData.Height * stride;
         int count = rasterWidth * rasterHeight;
-        var geometry = new bool[RoomData.DepthCount][];
-        var materials = new byte[RoomData.DepthCount][];
-        for (int depth = 0; depth < RoomData.DepthCount; depth++)
-        {
-            bool visible = !room.IsHidden(depth);
-            if (bake)
-                geometry[depth] = new bool[count];
-            if (!visible && !bake)
-                continue;
-
-            for (int y = 0; y < RoomData.Height; y++)
-            for (int x = 0; x < RoomData.Width; x++)
-            {
-                byte cell = room.GetCell(depth, x, y);
-                if (cell == 0)
-                    continue;
-
-                if (geometry[depth] == null)
-                    geometry[depth] = new bool[count];
-                if (visible && materials[depth] == null)
-                    materials[depth] = new byte[count];
-
-                for (int dy = 0; dy < stride; dy++)
-                for (int dx = 0; dx < stride; dx++)
-                {
-                    int index = (y * stride + dy) * rasterWidth + x * stride + dx;
-                    geometry[depth][index] = true;
-                    if (visible)
-                        materials[depth][index] = (byte)(cell - 1);
-                }
-            }
-        }
+        RoomRaster.Build(room, stride, bake, out bool[][] geometry, out byte[][] materials);
 
         if (bake)
             shadows = SliceShadowBaker.BakeShadows(geometry, width, height, room.ProjectionOffset);
