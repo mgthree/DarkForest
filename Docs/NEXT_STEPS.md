@@ -6,7 +6,7 @@
 
 下一次试玩七组原画蓝果及大鸟近身受击。F 仅摘果，回血 25。大鸟看见玩家且近身时扣 25，僵直 1 秒、保护 2 秒。基础移速为原来的 50%，魅惑继续乘 0.25。
 
-首次 Windows Demo 位于 Builds/Abnormality-Windows/Abnormality.exe。试玩顺序为开幕 → 黑森林 → 右端通关；ESC 暂停，死亡后可重试或返回菜单。核对脱离魅惑后的跳台和不同窗口比例。
+DarkForest V0.1 Demo 的 Windows x64 归档位于 Builds/DarkForest-v0.1.0-Windows.zip。解压后运行 DarkForest.exe。试玩顺序为开幕 → 黑森林 → 右端通关。ESC 暂停，死亡后可重试或返回菜单。
 
 ## 2026-12-09 交接
 
