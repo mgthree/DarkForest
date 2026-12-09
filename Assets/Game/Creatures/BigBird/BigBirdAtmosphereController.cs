@@ -31,9 +31,18 @@ public sealed class BigBirdAtmosphereController : MonoBehaviour
     [SerializeField, Min(20f)] private float darkLowPassHz = 1250f;
 
     public float Intensity { get; private set; }
+    public bool Confirms(VisionTarget target) => target != null && sensor != null && sensor.isActiveAndEnabled
+        && sensor.Visible.ContainsKey(target.GetInstanceID());
     public float EnvironmentVolume => Mathf.Lerp(1f, darkVolume, Intensity);
     public float LowPassHz => Mathf.Exp(Mathf.Lerp(Mathf.Log(22000f), Mathf.Log(Mathf.Max(20f, darkLowPassHz)), Intensity));
     public event Action<float, float> AudioStateChanged;
+
+    private bool encounterSuppressed;
+    internal void SuppressEncounter(bool suppress) => encounterSuppressed = suppress;
+    internal bool IsOutsideLantern(Vector2 point) => lanternLight == null ||
+        Vector2.Distance(point, lanternLight.transform.position) >= lanternLight.pointLightOuterRadius;
+    private Color? lanternTintOverride;
+    internal void SetLanternTint(Color? color) => lanternTintOverride = color;
 
     private Texture2D sourcePalette;
     private Texture2D darkPalette;
@@ -44,7 +53,7 @@ public sealed class BigBirdAtmosphereController : MonoBehaviour
 
     public void Step(float dt, float time)
     {
-        bool confirmed = sensor != null && sensor.isActiveAndEnabled && sensor.Visible.Count > 0;
+        bool confirmed = !encounterSuppressed && sensor != null && sensor.isActiveAndEnabled && sensor.Visible.Count > 0;
         float before = Intensity;
         Intensity = Mathf.MoveTowards(Intensity, confirmed ? 1f : 0f,
             dt / Mathf.Max(.01f, confirmed ? darkenSeconds : recoverSeconds));
@@ -55,18 +64,19 @@ public sealed class BigBirdAtmosphereController : MonoBehaviour
         float pulse = 1f + (noise * 2f - 1f) * pulseAmount;
         float brightness = Mathf.Lerp(normalBrightness, darkBrightness, Intensity) * pulse;
         float radius = Mathf.Lerp(normalRadius, darkRadius, Intensity);
+        Color activeLanternColor = lanternTintOverride ?? lanternColor;
         Vector2 center = transform.position;
         if (lanternLight != null)
         {
             center = lanternLight.transform.position;
             lanternLight.intensity = brightness;
-            lanternLight.color = lanternColor;
+            lanternLight.color = activeLanternColor;
             lanternLight.pointLightOuterRadius = radius;
             lanternLight.pointLightInnerRadius = radius * .16f;
         }
         if (lanternGlow != null)
         {
-            Color tint = lanternColor;
+            Color tint = activeLanternColor;
             tint.a *= Mathf.Clamp01(brightness * .48f);
             lanternGlow.color = tint;
         }
@@ -74,7 +84,7 @@ public sealed class BigBirdAtmosphereController : MonoBehaviour
             return;
         if (paletteDirty || sourcePalette != environment.NormalPalette)
             RefreshDarkPalette(environment.NormalPalette);
-        environment.SetAtmosphere(darkPalette, Intensity, center, lanternColor, radius, brightness * paletteLightStrength);
+        environment.SetAtmosphere(darkPalette, Intensity, center, activeLanternColor, radius, brightness * paletteLightStrength);
     }
 
     private void RefreshDarkPalette(Texture2D normal)

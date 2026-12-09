@@ -1,5 +1,13 @@
 # 下次开发启动
 
+## 当前停点
+
+打开 [BlackForestPreview](../Assets/BlackForestPreview/BlackForestPreview.unity) 试玩。Layer 3 已同步，玩家从最左平台出生。右侧大鸟已验证双向位移、迈步、转身停顿、视野裁剪及接触隔离。魅惑渐暗 1.2 秒、环境光降到 10%、恢复 1.8 秒。
+
+下一次试玩七组原画蓝果及大鸟近身受击。F 仅摘果，回血 25。大鸟看见玩家且近身时扣 25，僵直 1 秒、保护 2 秒。基础移速为原来的 50%，魅惑继续乘 0.25。
+
+首次 Windows Demo 位于 Builds/Abnormality-Windows/Abnormality.exe。试玩顺序为开幕 → 黑森林 → 右端通关；ESC 暂停，死亡后可重试或返回菜单。核对脱离魅惑后的跳台和不同窗口比例。
+
 ## 2026-12-09 交接
 
 1. 单独打开 [EnvironmentRenderingTest](../Assets/Game/Tests/EnvironmentRenderingTest.unity)，先看 [V0.3 三阶段验证](Research/EnvironmentRenderingV03/README.md) 与 [A/B/C 存储对照](Research/EnvironmentStorageV03/README.md)。默认运行路径仍是 C。第一轮九组 GPU 采样已保存，待在独立 Player 与更多原创素材下复测 B。

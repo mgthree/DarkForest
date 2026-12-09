@@ -24,6 +24,8 @@ public sealed class BigBirdBodySpring : MonoBehaviour
     private float offset;
     private float speed;
     private float tilt;
+    private float interactionAngularVelocity;
+    public float InteractionLean { get; private set; }
     private float previousSide;
     private float side;
     private float sideSpeed;
@@ -43,6 +45,8 @@ public sealed class BigBirdBodySpring : MonoBehaviour
         pose = GetComponent<BigBirdTestPose>();
         anchor = pose.BodyAssembly.localPosition;
     }
+
+    internal void KickInteraction(float impulse) => interactionAngularVelocity += impulse;
 
     private void FixedUpdate() => Step(Time.fixedDeltaTime);
 
@@ -96,6 +100,13 @@ public sealed class BigBirdBodySpring : MonoBehaviour
             {
                 offset = limited;
                 speed = 0f;
+            }
+            if (InteractionLean != 0f || interactionAngularVelocity != 0f)
+            {
+                interactionAngularVelocity += (-stiffness * InteractionLean - damping * interactionAngularVelocity) / mass * h;
+                InteractionLean = Mathf.Clamp(InteractionLean + interactionAngularVelocity * h, -5f, 5f);
+                if (Mathf.Abs(InteractionLean) + Mathf.Abs(interactionAngularVelocity) < .001f)
+                    InteractionLean = interactionAngularVelocity = 0f;
             }
             float sideForce = stiffness * (sideTarget - side) - damping * sideSpeed;
             sideSpeed += sideForce / Mathf.Max(.1f, mass) * h;
@@ -174,6 +185,7 @@ public sealed class BigBirdBodySpring : MonoBehaviour
     {
         if (pose != null)
             pose.BodyAssembly.localPosition = anchor;
+        InteractionLean = interactionAngularVelocity = 0f;
         AppliedOffset = 0f;
         appliedSide = 0f;
     }

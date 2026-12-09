@@ -80,6 +80,7 @@ namespace Game.EnvironmentRendering
                     foreach (var placement in placements)
                         if (placement.art != null && placement.pixelsPerUnit > 0f)
                             AddPlacement(placement, grid);
+                AddPaintedBands(grid);
                 occupancy = grid.CreateOccupancyTexture();
                 int shadowOffset = Mathf.Max(1, Mathf.RoundToInt(lightSamplesPerUnit * .04f));
                 shadows = grid.BakeShadows(new Vector2Int(shadowOffset, -shadowOffset));
@@ -163,6 +164,17 @@ namespace Game.EnvironmentRendering
             return mesh;
         }
 
+        public Vector2 VisibleParallaxOffset(int depth)
+        {
+            return roomCamera != null ? ParallaxOffset(depth, roomCamera.transform.position) : Vector2.zero;
+        }
+
+        private Vector2 ParallaxOffset(int depth, Vector2 center)
+        {
+            Vector2 offset = (center - parallaxAnchor) * ((Plane - depth) * .019f);
+            return (Vector2)Vector2Int.RoundToInt(offset * 100f) / 100f;
+        }
+
         private void LateUpdate()
         {
             if (roomCamera == null) return;
@@ -177,8 +189,7 @@ namespace Game.EnvironmentRendering
                 VisibleLayers = 0;
                 foreach (Layer layer in layers.Values)
                 {
-                    Vector2 offset = (center - parallaxAnchor) * ((Plane - layer.depth) * .019f);
-                    offset = (Vector2)Vector2Int.RoundToInt(offset * 100f) / 100f;
+                    Vector2 offset = ParallaxOffset(layer.depth, center);
                     var moved = new Rect(layer.bounds.position + offset, layer.bounds.size);
                     bool visible = storageMode == StorageMode.SliceMeshes && moved.Overlaps(viewport);
                     if (layer.transform.gameObject.activeSelf != visible) layer.transform.gameObject.SetActive(visible);
@@ -204,6 +215,8 @@ namespace Game.EnvironmentRendering
             Shader.SetGlobalColor("_EnvFog", fog);
             Shader.SetGlobalFloat("_EnvView", (int)view);
             Shader.SetGlobalFloat("_EnvDarkness", darkness);
+            Shader.SetGlobalFloat("_EnvNeutralAlbedo", preservePaintedAlbedo ? 1f : 0f);
+            Shader.SetGlobalFloat("_EnvPaintedDarkBrightness", paintedDarkBrightness);
             Shader.SetGlobalFloat("_EnvLighting", dynamicLight ? 1f : 0f);
             Vector2 light = lantern != null ? lantern.position : Vector3.zero;
             Shader.SetGlobalVector("_EnvLamp", new Vector4(light.x, light.y, lanternDepth, lanternRadius));

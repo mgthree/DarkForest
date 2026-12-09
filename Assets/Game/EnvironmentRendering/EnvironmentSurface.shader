@@ -7,7 +7,13 @@ Shader "Abnormality/Environment/Surface V03"
         _SurfaceTex ("Depth and Material", 2D) = "black" {}
         _EmissionTex ("Emission", 2D) = "black" {}
         _SliceMasks ("Key Slices", 2DArray) = "" {}
+        [HideInInspector] _SrcBlend ("Source Blend", Float) = 1
+        [HideInInspector] _DstBlend ("Destination Blend", Float) = 0
+        [HideInInspector] _PaintedBand ("Painted Band", Float) = 0
+        [HideInInspector] _PaintedBleed ("Painted Edge Bleed", Float) = 0
         _Depth ("Room Depth", Float) = 12
+        [PerRendererData] _FeedbackColor ("Feedback Tint", Color) = (0,0,0,0)
+        [PerRendererData] _FeedbackEmission ("Feedback Emission", Float) = 0
         _AlbedoTint ("Tint", Color) = (1,1,1,1)
     }
     SubShader
@@ -16,6 +22,7 @@ Shader "Abnormality/Environment/Surface V03"
         Cull Off
         ZWrite On
         ZTest LEqual
+        Blend [_SrcBlend] [_DstBlend]
         Pass
         {
             Tags { "LightMode"="Universal2D" }
@@ -38,8 +45,10 @@ Shader "Abnormality/Environment/Surface V03"
             float4 _EnvLamp; // world xy, light depth, radius
             float4 _EnvLampColor; // linear color and strength
             float4 _EnvFog;
-            float _EnvDarkness, _EnvView, _EnvLighting;
-            float4 _AlbedoTint, _RendererColor;
+            float _EnvDarkness, _EnvView, _EnvLighting, _EnvNeutralAlbedo, _EnvPaintedDarkBrightness;
+            float _PaintedBand, _PaintedBleed;
+            float4 _AlbedoTint, _RendererColor, _FeedbackColor;
+            float _FeedbackEmission;
             float4 _SourceSize; // pixel size xy, art pixel pitch, surface depth map enabled
             float2 _ParallaxOffset;
             float _Depth, _Slice, _LocalDepth, _UsesSlices, _UsesEmission;
@@ -54,7 +63,7 @@ Shader "Abnormality/Environment/Surface V03"
                 output.roomXY = world.xy - _ParallaxOffset;
                 world.z = _Depth * 0.08;
                 output.positionCS = TransformWorldToHClip(world);
-                output.uv = input.uv;
+                output.uv = float2(input.uv.x * (1.0 + 2.0 * _PaintedBleed) - _PaintedBleed, input.uv.y);
                 output.tint = input.color * _RendererColor * _AlbedoTint;
                 return output;
             }
@@ -139,7 +148,9 @@ Shader "Abnormality/Environment/Surface V03"
                 }
                 #endif
                 float4 color = albedo * input.tint;
-                clip(color.a - .5);
+                clip(color.a - (_PaintedBand > .5 ? 0.003 : .5));
+                float brightness = dot(color.rgb, float3(.2126, .7152, .0722));
+                color.rgb = lerp(color.rgb, brightness * _FeedbackColor.rgb, _FeedbackColor.a);
                 int2 roomPixel = RoomPixel(input.roomXY);
                 bool shadow = GridContains(roomPixel) && HasDepth(Unpack(_EnvShadows.Load(int3(roomPixel, 0))), depth);
                 #if defined(ENV_BAKED)
@@ -151,9 +162,11 @@ Shader "Abnormality/Environment/Surface V03"
                 if (_EnvView == 2.0) return float4(shadow ? 0.15 : 0.90, shadow ? 0.15 : 0.90, shadow ? 0.15 : 0.90, 1.0);
                 if (_EnvView == 3.0) return float4(normal.xy * .5 + .5, -normal.z, 1.0);
                 if (_EnvView == 4.0) return float4(depth / 29.0, round(surface.g * 255.0) / 3.0, shadow ? 0.0 : 1.0, 1.0);
-                if (_EnvView == 5.0) return float4(color.rgb, 1.0);
+                if (_EnvView == 5.0) return float4(color.rgb, _PaintedBand > .5 ? color.a : 1.0);
 
-                float ambient = lerp(shadow ? .70 : .94, shadow ? .23 : .34, _EnvDarkness);
+                float neutral = lerp(shadow ? .70 : .94, 1.0, _EnvNeutralAlbedo);
+                float darkAmbient = lerp(shadow ? .23 : .34, _EnvPaintedDarkBrightness, _EnvNeutralAlbedo);
+                float ambient = lerp(neutral, darkAmbient, _EnvDarkness);
                 float lamp = 0;
                 if (_EnvLighting > .5 && _EnvLampColor.a > 0.0)
                 {
@@ -163,6 +176,7 @@ Shader "Abnormality/Environment/Surface V03"
                     if (falloff > 0)
                     {
                         float response = saturate(dot(normal, toLight / max(.001, distanceToLamp)));
+                        if (_PaintedBand > .5) response = max(response, .35);
                         float material = round(surface.g * 255.0);
                         float gain = material == 1.0 ? 1.1 : material == 2.0 ? .80 : 1.0;
                         lamp = response * falloff * falloff * gain * VisibleToLamp(input.roomXY, depth);
@@ -170,14 +184,15 @@ Shader "Abnormality/Environment/Surface V03"
                 }
                 if (_EnvView == 6.0) return float4(lamp.xxx, 1.0);
                 float3 light = ambient + _EnvLampColor.rgb * _EnvLampColor.a * lamp;
-                float3 finalColor = color.rgb * light;
+                float3 finalColor = color.rgb * (light + _FeedbackEmission * _FeedbackColor.a);
                 if (_UsesEmission > .5)
                 {
                     float4 emission = _EmissionTex.Load(int3(pixel, 0));
-                    finalColor += emission.rgb * emission.a * .48;
+                    float intensity = dot(emission.rgb, float3(.2126, .7152, .0722));
+                    finalColor += lerp(emission.rgb, intensity * _FeedbackColor.rgb, _FeedbackColor.a) * emission.a * .48;
                 }
                 float fog = saturate((depth - 12.0) / 17.0) * _EnvFog.a;
-                return float4(lerp(finalColor, _EnvFog.rgb, fog), 1.0);
+                return float4(lerp(finalColor, _EnvFog.rgb, fog), _PaintedBand > .5 ? color.a : 1.0);
             }
             #if defined(ENV_BAKED)
             float4 Frag(Varyings input, out float z : SV_Depth) : SV_Target

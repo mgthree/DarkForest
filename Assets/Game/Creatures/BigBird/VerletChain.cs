@@ -27,6 +27,21 @@ public sealed class VerletChain
         }
     }
 
+    public void ReflectX(float axis)
+    {
+        for (int i = 0; i < nodes.Length; i++)
+        {
+            Vector2 point = nodes[i].Position;
+            Vector2 previous = nodes[i].PreviousPosition;
+            point.x = 2f * axis - point.x;
+            previous.x = 2f * axis - previous.x;
+            nodes[i] = new VerletNode(point);
+            nodes[i].AddDisplacement(point - previous);
+            previousSolved[i].x = 2f * axis - previousSolved[i].x;
+            restOffsets[i].x = -restOffsets[i].x;
+        }
+    }
+
     public void Step(Vector2 root, float dt, Vector2 gravity, float damping, float restStiffness,
         float bendStiffness, int iterations)
         => Solve(root, dt, gravity, damping, restStiffness, bendStiffness, iterations, 1f, 1f);

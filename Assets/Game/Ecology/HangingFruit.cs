@@ -19,6 +19,9 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
     [SerializeField, Range(0, RoomData.DepthCount - 1)] private int depth;
     [SerializeField] private SpriteRenderer fruit;
     [SerializeField] private CapsuleCollider2D player;
+    [SerializeField] private Texture2D paintedBranch;
+    [SerializeField] private Vector2 paintedFruitOffset;
+    [SerializeField] private EnvironmentRoomRenderer paintedCanopy;
 
     private readonly Color vineColor = new Color(.26f, .46f, .24f);
     private VerletChain chain;
@@ -35,6 +38,7 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
 
     public bool HasFruit { get; private set; } = true;
     public Vector2 Tip => chain == null ? (Vector2)transform.position : chain.Position(chain.Count - 1);
+    public Vector2 FruitCenter => Tip + paintedFruitOffset;
     public float LengthScale => lengthScale;
     public int ContactCount { get; private set; }
     public int Depth => depth;
@@ -45,6 +49,16 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
         depth = Mathf.Clamp(roomDepth, 0, RoomData.DepthCount - 1);
         player = actor;
         fruit = visual;
+    }
+
+    public void BindPaintedBranch(Texture2D texture, float width, Vector2 fruitOffset, float radius, EnvironmentRoomRenderer canopy = null)
+    {
+        paintedBranch = texture;
+        paintedCanopy = canopy;
+        vineWidth = width;
+        paintedFruitOffset = fruitOffset;
+        fruitRadius = radius;
+        length /= LoadedLength;
     }
 
     public void BindWind(EnvironmentWind field) => roomWind = field;
@@ -104,7 +118,7 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
             bestLink = i;
             bestT = t;
         }
-        if (HasFruit && SweepScore(start, center, capHeight, Tip, Tip, capRadius + fruitRadius, out _) < bestScore)
+        if (HasFruit && SweepScore(start, center, capHeight, FruitCenter, FruitCenter, capRadius + fruitRadius, out _) < bestScore)
         {
             bestLink = tip - 1;
             bestT = 1f;
@@ -185,7 +199,7 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
     public float PickDistance(Collider2D picker)
     {
         if (!isActiveAndEnabled || !HasFruit || picker == null || picker != player) return float.PositiveInfinity;
-        float distance = Vector2.Distance(picker.ClosestPoint(Tip), Tip);
+        float distance = Vector2.Distance(picker.ClosestPoint(FruitCenter), FruitCenter);
         return distance <= pickRange + fruitRadius ? distance : float.PositiveInfinity;
     }
 
@@ -206,7 +220,7 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
         Color tint = paletteTint;
         tint.a *= Mathf.Clamp01(visibility);
         meshRenderer.sortingOrder = -depth;
-        vineMaterial.color = vineColor * tint;
+        vineMaterial.color = paintedBranch != null ? tint : vineColor * tint;
         if (fruit != null)
         {
             fruit.sortingOrder = 1 - depth;
@@ -226,7 +240,8 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
         {
             int v = i * 2;
             colors[v] = colors[v + 1] = Color.white;
-            uv[v] = new Vector2(0f, (float)i / (count - 1));
+            float along = (float)i / (count - 1);
+            uv[v] = new Vector2(0f, paintedBranch != null ? 1f - along : along);
             uv[v + 1] = new Vector2(1f, uv[v].y);
             if (i == count - 1) continue;
             int start = i * 6;
@@ -239,7 +254,7 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
         mesh.triangles = indices;
         GetComponent<MeshFilter>().sharedMesh = mesh;
         meshRenderer = GetComponent<MeshRenderer>();
-        vineMaterial = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture2D.whiteTexture };
+        vineMaterial = new Material(Shader.Find("Sprites/Default")) { mainTexture = paintedBranch != null ? paintedBranch : Texture2D.whiteTexture };
         meshRenderer.sharedMaterial = vineMaterial;
     }
 
@@ -247,9 +262,10 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
     {
         float alpha = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
         int last = chain.Count - 1;
+        Vector2 canopyOffset = paintedCanopy != null ? paintedCanopy.VisibleParallaxOffset(depth) : Vector2.zero;
         for (int i = 0; i <= last; i++)
         {
-            Vector2 position = chain.Interpolated(i, alpha);
+            Vector2 position = chain.Interpolated(i, alpha) + canopyOffset * (1f - (float)i / last);
             Vector2 tangent = chain.Interpolated(Mathf.Min(i + 1, last), alpha)
                 - chain.Interpolated(Mathf.Max(i - 1, 0), alpha);
             Vector2 side = Vector2.Perpendicular(tangent.normalized) * (vineWidth * .5f);
@@ -258,7 +274,7 @@ public sealed class HangingFruit : MonoBehaviour, IFlexibleProp
         }
         mesh.vertices = vertices;
         mesh.RecalculateBounds();
-        if (fruit != null) fruit.transform.position = chain.Interpolated(last, alpha);
+        if (fruit != null) fruit.transform.position = chain.Interpolated(last, alpha) + paintedFruitOffset;
     }
 
     private void OnDestroy()

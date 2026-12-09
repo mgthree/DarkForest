@@ -43,6 +43,18 @@ namespace Game.EnvironmentRendering
             }
         }
 
+        public void AddPacked(byte[] bytes)
+        {
+            if (bytes.Length != occupancy.Length * 4)
+                throw new System.ArgumentException("Packed painted occupancy does not match the room grid.");
+            for (int i = 0; i < occupancy.Length; i++)
+            {
+                int p = i * 4;
+                occupancy[i] |= (uint)bytes[p] | ((uint)bytes[p + 1] << 8)
+                    | ((uint)bytes[p + 2] << 16) | ((uint)bytes[p + 3] << 24);
+            }
+        }
+
         public Texture2D CreateOccupancyTexture() => Pack(occupancy, "V03 Occupied Depth Bits");
 
         public Texture2D BakeShadows(Vector2Int offset)

@@ -25,6 +25,18 @@ public sealed class LanternPendulum : MonoBehaviour
     public float AngleDegrees => angle * Mathf.Rad2Deg;
     public float AngularSpeedDegrees => angularVelocity * Mathf.Rad2Deg;
 
+    internal void ReflectFacing(float axis)
+    {
+        lastAnchor.x = 2f * axis - lastAnchor.x;
+        lastVelocity.x = -lastVelocity.x;
+        acceleration.x = -acceleration.x;
+        previousAngle = -previousAngle;
+        angle = -angle;
+        angularVelocity = -angularVelocity;
+    }
+
+    internal void AddAngularImpulse(float radiansPerSecond) => angularVelocity += radiansPerSecond;
+
     private void FixedUpdate() => Step(Time.fixedDeltaTime);
 
     public void Step(float dt)

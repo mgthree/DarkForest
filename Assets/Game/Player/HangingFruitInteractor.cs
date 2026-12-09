@@ -7,6 +7,7 @@ namespace Game.Player
     public sealed class HangingFruitInteractor : MonoBehaviour
     {
         [SerializeField] private HangingFruit[] plants = System.Array.Empty<HangingFruit>();
+        [SerializeField] private KeyCode pickKey = KeyCode.E;
         private CapsuleCollider2D capsule;
         private PlayerHealth health;
         private readonly System.Collections.Generic.List<HangingFruit> spawned = new System.Collections.Generic.List<HangingFruit>();
@@ -22,7 +23,7 @@ namespace Game.Player
 
         private void Update()
         {
-            if (Input.GetKeyDown(KeyCode.E)) TryPickNearest();
+            if (Input.GetKeyDown(pickKey)) TryPickNearest();
         }
 
         public bool TryPickNearest()

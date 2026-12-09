@@ -26,6 +26,12 @@ public sealed class BigBirdArm : MonoBehaviour
 
     public Vector2 NodePosition(int index) => chain.Position(index);
 
+    internal void ReflectFacing(float axis)
+    {
+        bodyOffset.x = -bodyOffset.x;
+        chain?.ReflectX(axis);
+    }
+
     private void Awake()
     {
         Vector2 root = markers[0].position;

@@ -21,6 +21,7 @@ public sealed class BigBirdArtPreview : MonoBehaviour
     [SerializeField] private Light2D lanternLight;
     [SerializeField] private Material spriteMaterial;
     [SerializeField] private bool showSkeleton;
+    [SerializeField] private bool useDirectionalEyeRings;
     [SerializeField] private bool showLanternDust = true;
 
     private static readonly int[] LegParts = { 4, 6, 9, 5, 7, 10 };
@@ -38,6 +39,7 @@ public sealed class BigBirdArtPreview : MonoBehaviour
     };
 
     private readonly Transform[] pieces = new Transform[32];
+    private readonly BigBirdEye[] ringEyes = new BigBirdEye[EyeParts.Length];
     private readonly Vector2[] legRest = new Vector2[8];
     private readonly Vector2[] legArt = new Vector2[8];
     private readonly Vector2[] legNow = new Vector2[8];
@@ -61,6 +63,7 @@ public sealed class BigBirdArtPreview : MonoBehaviour
     private Sprite glowSprite;
     private Texture2D glowTexture;
     private SpriteRenderer glow;
+    private Color? interactionTint;
     private Material dustMaterial;
     private ParticleSystem dust;
     private bool appliedSkeleton;
@@ -69,6 +72,9 @@ public sealed class BigBirdArtPreview : MonoBehaviour
     private void Awake()
     {
         placeholders = GetComponentsInChildren<SpriteRenderer>(true);
+        if (useDirectionalEyeRings)
+            for (int i = 0; i < ringEyes.Length; i++)
+                ringEyes[i] = eyeLayers[i].GetComponentInParent<BigBirdEye>();
         placeholderVisibility = Array.ConvertAll(placeholders, r => r.enabled);
         bodyRestScale = pose.BodySprite.localScale;
         bodyRestPosition = pose.BodySprite.localPosition;
@@ -150,6 +156,24 @@ public sealed class BigBirdArtPreview : MonoBehaviour
         appliedSkeleton = showSkeleton;
     }
 
+    public void SetInteractionTint(Color? tint)
+    {
+        var block = new MaterialPropertyBlock();
+        var color = tint ?? new Color(0f, 0f, 0f, 0f);
+        int feedbackColor = Shader.PropertyToID("_FeedbackColor");
+        int feedbackEmission = Shader.PropertyToID("_FeedbackEmission");
+        for (int id = 1; id <= 31; id++)
+        {
+            if ((id > 2 && id < 15) || pieces[id] == null) continue;
+            var renderer = pieces[id].GetComponent<SpriteRenderer>();
+            renderer.GetPropertyBlock(block);
+            block.SetColor(feedbackColor, color);
+            block.SetFloat(feedbackEmission, id == 2 && tint.HasValue ? .45f : 0f);
+            renderer.SetPropertyBlock(block);
+        }
+        interactionTint = tint;
+    }
+
     private void UpdateTorso()
     {
         Vector3 scale = pose.BodySprite.localScale;
@@ -161,6 +185,8 @@ public sealed class BigBirdArtPreview : MonoBehaviour
             // Keep the original asymmetric ink around its pivot. Transfer the existing gaze offset.
             pieces[id].localPosition = PixelOffset(source[id - 1].pivot - source[2].pivot)
                 + (Vector2)eyeLayers[i].localPosition * .30f;
+            if (ringEyes[i] != null)
+                pieces[id].localRotation = Quaternion.Euler(0f, 0f, Mathf.DeltaAngle(0f, ringEyes[i].GazeAngle) * (.30f + .17f * (i % 3)));
         }
     }
 
@@ -198,13 +224,17 @@ public sealed class BigBirdArtPreview : MonoBehaviour
             skin.Deform(clawNow);
 
         Quaternion swing = Quaternion.Inverse(transform.rotation) * lanternBob.rotation;
+        if (transform.lossyScale.x < 0f)
+            swing = Quaternion.Euler(0f, 0f, -swing.eulerAngles.z);
         lamp.SetLocalPositionAndRotation(clawNow[8] + (Vector2)(swing * lanternRestOffset), swing);
         Vector2 flame = PixelOffset(new Vector2(321, 278) - source[1].pivot);
         Vector3 lightPosition = lamp.TransformPoint(flame);
         lanternLight.transform.position = lightPosition;
         float flicker = .95f + .22f * Mathf.Sin(Time.time * 1.8f) + .08f * Mathf.Sin(Time.time * 3.1f);
         lanternLight.intensity = lightIntensity * flicker;
-        glow.color = new Color(1f, .65f, .18f, .25f * flicker);
+        Color glowColor = interactionTint ?? new Color(1f, .65f, .18f);
+        glowColor.a = .25f * flicker;
+        glow.color = glowColor;
         var emission = dust.emission;
         emission.enabled = showLanternDust;
     }

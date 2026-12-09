@@ -21,6 +21,16 @@ public sealed class BigBirdEye : MonoBehaviour
 
     public Vector2 Forward => transform.TransformDirection(forward.sqrMagnitude > 0f ? forward.normalized : Vector2.right);
 
+    public float GazeAngle => currentAngle;
+    public Vector2 GazeDirection
+    {
+        get
+        {
+            float angle = currentAngle * Mathf.Deg2Rad;
+            return ((Vector2)transform.TransformVector(new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)))).normalized;
+        }
+    }
+
     private void Awake()
     {
         random = new System.Random(seed);

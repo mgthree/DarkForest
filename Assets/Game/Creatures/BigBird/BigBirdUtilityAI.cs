@@ -20,6 +20,7 @@ public sealed class BigBirdUtilityAI : MonoBehaviour
 
     public Activity State { get; private set; }
     public float MoveIntent => autonomous ? movement * direction : 0f;
+    public int PatrolDirection => direction;
     public bool Autonomous => autonomous;
     public Vector2? LookPosition { get; private set; }
 

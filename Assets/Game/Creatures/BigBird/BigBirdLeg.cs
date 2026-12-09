@@ -30,6 +30,8 @@ public sealed class BigBirdLeg : MonoBehaviour
     private Rigidbody2D ownBody;
     private readonly RaycastHit2D[] footHits = new RaycastHit2D[12];
     private float facing = 1f;
+    private int rigFacing = 1;
+    private bool useRigFacing;
     private float toeAngle;
     [SerializeField, Min(0f)] private float footTurnSpeed = 230f;
     private Vector2 swingStart;
@@ -49,6 +51,15 @@ public sealed class BigBirdLeg : MonoBehaviour
         toeOffset = (Vector2)(toe.position - ankle.position);
         toeAngle = Mathf.Atan2(toeOffset.y, toeOffset.x) * Mathf.Rad2Deg;
         ownBody = GetComponentInParent<Rigidbody2D>();
+    }
+
+    internal void SetRigFacing(int direction)
+    {
+        useRigFacing = true;
+        if (rigFacing == direction) return;
+        rigFacing = direction;
+        restFootOffset.x = -restFootOffset.x;
+        facing = direction;
     }
 
     public bool CanReach(Vector2 foot, Vector2 fromHip)
@@ -91,7 +102,7 @@ public sealed class BigBirdLeg : MonoBehaviour
         duration = durations.x + durations.y + durations.z + durations.w;
         lift = Mathf.Min(height, LowerLength);
         fold = foldAmount;
-        if (direction != 0f)
+        if (!useRigFacing && direction != 0f)
             facing = direction;
         elapsed = 0f;
         State = MotionState.Swinging;
@@ -166,7 +177,7 @@ public sealed class BigBirdLeg : MonoBehaviour
         }
 
         TwoBoneIK.Solve(Hip, target + Vector2.up * soleOffset, UpperLength, LowerLength,
-            bendNegative ? -1 : 1, out Vector2 kneePoint, out Vector2 anklePoint);
+            (bendNegative ? -1 : 1) * rigFacing, out Vector2 kneePoint, out Vector2 anklePoint);
         SetMarker(knee, kneePoint);
         SetMarker(ankle, anklePoint);
         SetMarker(toe, PlaceFoot(anklePoint, groundLayers, deltaTime));

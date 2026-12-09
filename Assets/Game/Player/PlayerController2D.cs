@@ -25,6 +25,8 @@ namespace Game.Player
 
         private readonly RaycastHit2D[] groundHits = new RaycastHit2D[8];
         private Rigidbody2D body;
+        private PlayerHealth health;
+        private CapePrototype.CapePlayerMotion capeMotion;
         private CapsuleCollider2D capsule;
         private float moveInput;
         private bool jumpHeld;
@@ -32,13 +34,40 @@ namespace Game.Player
         private float jumpExpiresAt = float.NegativeInfinity;
         private float lastGroundedAt = float.NegativeInfinity;
         private bool canCutJump;
+        private bool jumpInProgress;
+        private bool jumpBlocked;
+        private bool inputSuspended;
+        private float movementFactor = 1f;
 
         public bool IsGrounded { get; private set; }
+        public Vector2 VelocityBeforePhysics { get; private set; }
+
+        public void SuspendInput(bool suspended)
+        {
+            inputSuspended = suspended;
+            if (!suspended) return;
+            moveInput = 0f;
+            jumpPressed = false;
+            jumpExpiresAt = float.NegativeInfinity;
+        }
+
+        public void SetMovementRestriction(float speedFactor, bool blockJump)
+        {
+            movementFactor = Mathf.Clamp01(speedFactor);
+            jumpBlocked = blockJump;
+            if (blockJump)
+            {
+                jumpPressed = false;
+                jumpExpiresAt = float.NegativeInfinity;
+            }
+        }
 
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
             capsule = GetComponent<CapsuleCollider2D>();
+            TryGetComponent(out capeMotion);
+            TryGetComponent(out health);
         }
 
         private void OnDisable()
@@ -54,8 +83,10 @@ namespace Game.Player
 
         private void Update()
         {
+            if (inputSuspended) return;
             moveInput = Input.GetAxisRaw("Horizontal");
-            if (Input.GetButtonDown("Jump"))
+            if (capeMotion != null) capeMotion.ReadInput();
+            if (!jumpBlocked && Input.GetButtonDown("Jump"))
                 jumpPressed = true;
 
             jumpHeld = Input.GetButton("Jump");
@@ -68,32 +99,43 @@ namespace Game.Player
 
         private void Step(float now, float deltaTime)
         {
+            bool stunned = health != null && health.IsStunned;
+            if (stunned)
+            {
+                jumpPressed = false;
+                jumpExpiresAt = float.NegativeInfinity;
+            }
+            if (capeMotion != null) capeMotion.UpdateCapsule();
             Vector2 velocity = body.velocity;
 
             IsGrounded = velocity.y <= 0.01f && HasGroundBelow();
             if (IsGrounded)
                 lastGroundedAt = now;
 
-            float targetSpeed = moveInput * maxSpeed;
+            float targetSpeed = moveInput * (capeMotion != null ? capeMotion.LimitSpeed(maxSpeed) : maxSpeed);
+            if (!jumpInProgress) targetSpeed *= movementFactor;
             float rate = Mathf.Approximately(moveInput, 0f) ? deceleration : acceleration;
             if (!IsGrounded)
-                rate *= airControl;
+                rate *= capeMotion != null ? capeMotion.AirControl(airControl, moveInput * velocity.x < 0f) : airControl;
 
-            velocity.x = Mathf.MoveTowards(velocity.x, targetSpeed, rate * deltaTime);
+            if (!stunned || IsGrounded)
+                velocity.x = Mathf.MoveTowards(velocity.x, stunned ? 0f : targetSpeed,
+                    (stunned ? deceleration : rate) * deltaTime);
 
             if (jumpPressed)
             {
-                jumpExpiresAt = now + jumpBufferTime;
+                if (!jumpBlocked) jumpExpiresAt = now + jumpBufferTime;
                 jumpPressed = false;
             }
 
-            if (now <= jumpExpiresAt && now - lastGroundedAt <= coyoteTime)
+            if (!jumpBlocked && now <= jumpExpiresAt && now - lastGroundedAt <= coyoteTime)
             {
                 velocity.y = jumpSpeed;
                 jumpExpiresAt = float.NegativeInfinity;
                 lastGroundedAt = float.NegativeInfinity;
                 IsGrounded = false;
                 canCutJump = true;
+                jumpInProgress = true;
             }
 
             if (canCutJump && (velocity.y <= 0f || !jumpHeld))
@@ -104,6 +146,8 @@ namespace Game.Player
                 canCutJump = false;
             }
 
+            if (capeMotion != null) capeMotion.UpdateGravity(velocity.y);
+            VelocityBeforePhysics = velocity;
             body.velocity = velocity;
         }
 

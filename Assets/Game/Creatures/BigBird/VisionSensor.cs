@@ -12,6 +12,7 @@ public sealed class VisionSensor : MonoBehaviour
     [SerializeField] private LayerMask targetLayers = Physics2D.DefaultRaycastLayers;
     [SerializeField] private LayerMask obstacleLayers = Physics2D.DefaultRaycastLayers;
     [SerializeField] private bool showGizmos = true;
+    [SerializeField] private bool useAnimatedGaze;
     private readonly Collider2D[] nearby = new Collider2D[64];
     private readonly RaycastHit2D[] hits = new RaycastHit2D[32];
     private readonly Dictionary<int, VisionObservation> visible = new Dictionary<int, VisionObservation>();
@@ -22,6 +23,19 @@ public sealed class VisionSensor : MonoBehaviour
     private float nextScan;
 
     public IReadOnlyDictionary<int, VisionObservation> Visible => visible;
+
+    public IReadOnlyList<BigBirdEye> MainEyes => eyes != null ? eyes.MainEyes : System.Array.Empty<BigBirdEye>();
+    public float ViewAngle => fieldOfView;
+    public float ViewDistance => distance;
+    public Vector2 DirectionOf(BigBirdEye eye) => useAnimatedGaze ? eye.GazeDirection : eye.Forward;
+
+    public Vector2 ClipViewRay(Vector2 origin, Vector2 end)
+    {
+        var obstacles = new ContactFilter2D { useTriggers = false };
+        obstacles.SetLayerMask(obstacleLayers);
+        IsBlocked(origin, end, null, obstacles, out Vector2 stop);
+        return stop;
+    }
 
     private void Awake()
     {
@@ -67,7 +81,7 @@ public sealed class VisionSensor : MonoBehaviour
                 Vector2 point = target.SightPoint;
                 Vector2 delta = point - origin;
                 if (delta.sqrMagnitude > distance * distance ||
-                    (delta.sqrMagnitude > 0f && Vector2.Dot(eye.Forward, delta.normalized) < cosine))
+                    (delta.sqrMagnitude > 0f && Vector2.Dot(DirectionOf(eye), delta.normalized) < cosine))
                     continue;
 
                 bool blocked = IsBlocked(origin, point, target, obstacles, out Vector2 stop);
@@ -87,8 +101,9 @@ public sealed class VisionSensor : MonoBehaviour
         for (int i = 0; i < count; i++)
         {
             RaycastHit2D hit = hits[i];
+            VisionTarget hitTarget = hit.collider.GetComponentInParent<VisionTarget>();
             if ((ownBody != null && hit.rigidbody == ownBody) ||
-                hit.collider.GetComponentInParent<VisionTarget>() == target || hit.distance >= nearest)
+                (hitTarget != null && (target == null || hitTarget == target)) || hit.distance >= nearest)
                 continue;
             nearest = hit.distance;
             stop = hit.point;
@@ -104,7 +119,7 @@ public sealed class VisionSensor : MonoBehaviour
             if (eye == null || !eye.isActiveAndEnabled) continue;
             Gizmos.color = new Color(.3f, .75f, 1f, .45f);
             Vector3 origin = eye.transform.position;
-            Vector2 forward = eye.Forward;
+            Vector2 forward = DirectionOf(eye);
             Vector3 previous = origin;
             for (int i = 0; i <= 12; i++)
             {

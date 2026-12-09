@@ -17,6 +17,8 @@ public sealed class BigBirdGait : MonoBehaviour
     [SerializeField, Min(0f)] private float supportReachMargin = 0.025f;
     [SerializeField] private LayerMask groundLayers = Physics2D.DefaultRaycastLayers;
 
+    [SerializeField] private bool recoverBlockedStride;
+    private float requestedDirection;
     private readonly RaycastHit2D[] groundHits = new RaycastHit2D[16];
     private BodyChunk body;
     private Rigidbody2D rigidBody;
@@ -40,6 +42,7 @@ public sealed class BigBirdGait : MonoBehaviour
 
     public float LimitMoveInput(float input, float deltaTime)
     {
+        requestedDirection = Mathf.Sign(input) * (input != 0f ? 1f : 0f);
         if (input == 0f || !body.IsSupported || pose.MaxMoveSpeed <= 0f || leftLeg == null || rightLeg == null)
             return input;
 
@@ -105,6 +108,8 @@ public sealed class BigBirdGait : MonoBehaviour
     {
         float speed = body.Velocity.x;
         float direction = Mathf.Abs(speed) > 0.025f ? Mathf.Sign(speed) : 0f;
+        bool stalled = recoverBlockedStride && direction == 0f && requestedDirection != 0f;
+        if (stalled) direction = requestedDirection;
         bool leftNeedsSupport = leftLeg.State == BigBirdLeg.MotionState.Unplanted;
         bool rightNeedsSupport = rightLeg.State == BigBirdLeg.MotionState.Unplanted;
         if (leftNeedsSupport && TryStart(leftLeg, direction, speed))
@@ -117,14 +122,14 @@ public sealed class BigBirdGait : MonoBehaviour
         if (leftNeedsSupport || direction == 0f)
             return;
 
-        if (Mathf.Abs(rigidBody.position.x - initialSupportX) < stepThreshold)
+        if (!stalled && Mathf.Abs(rigidBody.position.x - initialSupportX) < stepThreshold)
             return;
 
         float left = RemainingReach(leftLeg, direction);
         float right = RemainingReach(rightLeg, direction);
         Vector4 phases = stepProfile.Durations;
         float planningDistance = Mathf.Abs(speed) * (phases.x + phases.y + phases.z + phases.w) * .78f + supportReachMargin;
-        if (Mathf.Min(left, right) <= planningDistance)
+        if (stalled || Mathf.Min(left, right) <= planningDistance)
             TryStart(left <= right ? leftLeg : rightLeg, direction, speed);
     }
 

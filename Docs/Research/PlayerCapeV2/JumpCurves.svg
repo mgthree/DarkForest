@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" role="img" aria-label="Old and new jump height and velocity curves"><rect width="1200" height="760" rx="14" fill="#141d2a"/>
+<text x="46" y="55" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="34">Player Cape V2 · Jump curves</text>
+<line x1="50" y1="89" x2="86" y2="89" stroke="#779be7" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="96" y="94" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="16">V1 short</text>
+<line x1="223" y1="89" x2="259" y2="89" stroke="#abc1ff" stroke-width="3" stroke-dasharray="none"/>
+<text x="269" y="94" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="16">V1 long</text>
+<line x1="396" y1="89" x2="432" y2="89" stroke="#e49851" stroke-width="3" stroke-dasharray="7 6"/>
+<text x="442" y="94" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="16">V2 short</text>
+<line x1="569" y1="89" x2="605" y2="89" stroke="#f7c27b" stroke-width="3" stroke-dasharray="none"/>
+<text x="615" y="94" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="16">V2 long</text>
+<text x="49" y="125" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="18">Height above takeoff (units)</text>
+<line x1="100" y1="138" x2="100" y2="375" stroke="#38495e"/>
+<text x="88" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.0</text>
+<line x1="216.11111111111111" y1="138" x2="216.11111111111111" y2="375" stroke="#38495e"/>
+<text x="204.11111111111111" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.1</text>
+<line x1="332.22222222222223" y1="138" x2="332.22222222222223" y2="375" stroke="#38495e"/>
+<text x="320.22222222222223" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.2</text>
+<line x1="448.3333333333333" y1="138" x2="448.3333333333333" y2="375" stroke="#38495e"/>
+<text x="436.3333333333333" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.3</text>
+<line x1="564.4444444444445" y1="138" x2="564.4444444444445" y2="375" stroke="#38495e"/>
+<text x="552.4444444444445" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.4</text>
+<line x1="680.5555555555555" y1="138" x2="680.5555555555555" y2="375" stroke="#38495e"/>
+<text x="668.5555555555555" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.5</text>
+<line x1="796.6666666666666" y1="138" x2="796.6666666666666" y2="375" stroke="#38495e"/>
+<text x="784.6666666666666" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.6</text>
+<line x1="912.7777777777777" y1="138" x2="912.7777777777777" y2="375" stroke="#38495e"/>
+<text x="900.7777777777777" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.7</text>
+<line x1="1028.888888888889" y1="138" x2="1028.888888888889" y2="375" stroke="#38495e"/>
+<text x="1016.8888888888889" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.8</text>
+<line x1="1145" y1="138" x2="1145" y2="375" stroke="#38495e"/>
+<text x="1133" y="394" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.9</text>
+<line x1="100" y1="375" x2="1145" y2="375" stroke="#38495e"/>
+<text x="49" y="379" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0</text>
+<line x1="100" y1="335.5" x2="1145" y2="335.5" stroke="#38495e"/>
+<text x="49" y="339.5" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.25</text>
+<line x1="100" y1="296" x2="1145" y2="296" stroke="#38495e"/>
+<text x="49" y="300" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.5</text>
+<line x1="100" y1="256.5" x2="1145" y2="256.5" stroke="#38495e"/>
+<text x="49" y="260.5" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.75</text>
+<line x1="100" y1="217" x2="1145" y2="217" stroke="#38495e"/>
+<text x="49" y="221" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">1</text>
+<line x1="100" y1="177.5" x2="1145" y2="177.5" stroke="#38495e"/>
+<text x="49" y="181.5" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">1.25</text>
+<line x1="100" y1="138" x2="1145" y2="138" stroke="#38495e"/>
+<text x="49" y="142" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">1.5</text>
+<polyline points="123.22,353.49 146.44,333.22 169.67,314.18 192.89,296.39 216.11,289.62 239.33,284.10 262.56,279.81 285.78,276.77 309.00,274.96 332.22,274.39 355.44,275.07 378.67,276.98 401.89,280.13 425.11,284.53 448.33,290.16 471.56,297.03 494.78,305.15 518.00,314.50 541.22,325.09 564.44,336.93 587.67,350.00 610.89,364.31 634.11,375.03 657.33,375.02 680.56,375.02 703.78,375.01 727.00,375.01 750.22,375.01 773.44,375.01 796.67,375.00 819.89,375.00 843.11,375.00 866.33,375.00 889.56,375.00 912.78,375.00 936.00,375.00 959.22,375.00 982.44,375.00 1005.67,375.00 1028.89,375.00 1052.11,375.00 1075.33,375.00 1098.56,375.00 1121.78,375.00 1145.00,375.00" fill="none" stroke="#779be7" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123.22,353.49 146.44,333.22 169.67,314.18 192.89,296.39 216.11,279.84 239.33,264.53 262.56,250.45 285.78,237.62 309.00,226.03 332.22,215.68 355.44,206.57 378.67,198.69 401.89,192.06 425.11,186.67 448.33,182.52 471.56,179.61 494.78,177.93 518.00,177.50 541.22,178.31 564.44,180.36 587.67,183.64 610.89,188.17 634.11,193.94 657.33,200.95 680.56,209.19 703.78,218.68 727.00,229.41 750.22,241.38 773.44,254.59 796.67,269.03 819.89,284.72 843.11,301.65 866.33,319.82 889.56,339.22 912.78,359.87 936.00,375.03 959.22,375.02 982.44,375.02 1005.67,375.01 1028.89,375.01 1052.11,375.01 1075.33,375.01 1098.56,375.00 1121.78,375.00 1145.00,375.00" fill="none" stroke="#abc1ff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123.22,353.49 146.44,333.22 169.67,314.18 192.89,296.39 216.11,289.62 239.33,284.10 262.56,279.81 285.78,276.77 309.00,274.94 332.22,274.24 355.44,274.54 378.67,275.87 401.89,278.48 425.11,282.88 448.33,289.27 471.56,297.64 494.78,308.00 518.00,320.34 541.22,334.66 564.44,350.97 587.67,369.26 610.89,375.03 634.11,375.02 657.33,375.02 680.56,375.01 703.78,375.01 727.00,375.01 750.22,375.01 773.44,375.00 796.67,375.00 819.89,375.00 843.11,375.00 866.33,375.00 889.56,375.00 912.78,375.00 936.00,375.00 959.22,375.00 982.44,375.00 1005.67,375.00 1028.89,375.00 1052.11,375.00 1075.33,375.00 1098.56,375.00 1121.78,375.00 1145.00,375.00" fill="none" stroke="#e49851" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123.22,353.49 146.44,333.22 169.67,314.18 192.89,296.39 216.11,279.84 239.33,264.53 262.56,250.45 285.78,237.62 309.00,226.03 332.22,215.68 355.44,206.57 378.67,198.69 401.89,192.06 425.11,186.67 448.33,182.52 471.56,179.61 494.78,177.91 518.00,177.31 541.22,177.73 564.44,179.17 587.67,181.95 610.89,186.58 634.11,193.19 657.33,201.79 680.56,212.37 703.78,224.93 727.00,239.47 750.22,256.01 773.44,274.52 796.67,295.02 819.89,317.50 843.11,341.97 866.33,368.42 889.56,375.03 912.78,375.02 936.00,375.02 959.22,375.01 982.44,375.01 1005.67,375.01 1028.89,375.01 1052.11,375.00 1075.33,375.00 1098.56,375.00 1121.78,375.00 1145.00,375.00" fill="none" stroke="#f7c27b" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="49" y="425" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="18">Vertical velocity (units/s)</text>
+<line x1="100" y1="438" x2="100" y2="675" stroke="#38495e"/>
+<text x="88" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.0</text>
+<line x1="216.11111111111111" y1="438" x2="216.11111111111111" y2="675" stroke="#38495e"/>
+<text x="204.11111111111111" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.1</text>
+<line x1="332.22222222222223" y1="438" x2="332.22222222222223" y2="675" stroke="#38495e"/>
+<text x="320.22222222222223" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.2</text>
+<line x1="448.3333333333333" y1="438" x2="448.3333333333333" y2="675" stroke="#38495e"/>
+<text x="436.3333333333333" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.3</text>
+<line x1="564.4444444444445" y1="438" x2="564.4444444444445" y2="675" stroke="#38495e"/>
+<text x="552.4444444444445" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.4</text>
+<line x1="680.5555555555555" y1="438" x2="680.5555555555555" y2="675" stroke="#38495e"/>
+<text x="668.5555555555555" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.5</text>
+<line x1="796.6666666666666" y1="438" x2="796.6666666666666" y2="675" stroke="#38495e"/>
+<text x="784.6666666666666" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.6</text>
+<line x1="912.7777777777777" y1="438" x2="912.7777777777777" y2="675" stroke="#38495e"/>
+<text x="900.7777777777777" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.7</text>
+<line x1="1028.888888888889" y1="438" x2="1028.888888888889" y2="675" stroke="#38495e"/>
+<text x="1016.8888888888889" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.8</text>
+<line x1="1145" y1="438" x2="1145" y2="675" stroke="#38495e"/>
+<text x="1133" y="694" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0.9</text>
+<line x1="100" y1="661.0588235294117" x2="1145" y2="661.0588235294117" stroke="#38495e"/>
+<text x="49" y="665.0588235294117" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">-8</text>
+<line x1="100" y1="633.1764705882352" x2="1145" y2="633.1764705882352" stroke="#38495e"/>
+<text x="49" y="637.1764705882352" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">-6</text>
+<line x1="100" y1="605.2941176470588" x2="1145" y2="605.2941176470588" stroke="#38495e"/>
+<text x="49" y="609.2941176470588" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">-4</text>
+<line x1="100" y1="577.4117647058823" x2="1145" y2="577.4117647058823" stroke="#38495e"/>
+<text x="49" y="581.4117647058823" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">-2</text>
+<line x1="100" y1="549.5294117647059" x2="1145" y2="549.5294117647059" stroke="#38495e"/>
+<text x="49" y="553.5294117647059" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">0</text>
+<line x1="100" y1="521.6470588235294" x2="1145" y2="521.6470588235294" stroke="#38495e"/>
+<text x="49" y="525.6470588235294" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">2</text>
+<line x1="100" y1="493.7647058823529" x2="1145" y2="493.7647058823529" stroke="#38495e"/>
+<text x="49" y="497.7647058823529" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">4</text>
+<line x1="100" y1="465.88235294117646" x2="1145" y2="465.88235294117646" stroke="#38495e"/>
+<text x="49" y="469.88235294117646" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">6</text>
+<line x1="100" y1="438" x2="1145" y2="438" stroke="#38495e"/>
+<text x="49" y="442" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="13">8</text>
+<polyline points="123.22,454.62 146.44,460.09 169.67,465.56 192.89,471.04 216.11,519.68 239.33,525.15 262.56,530.62 285.78,536.09 309.00,541.56 332.22,547.03 355.44,552.50 378.67,557.97 401.89,563.44 425.11,568.91 448.33,574.38 471.56,579.85 494.78,585.32 518.00,590.79 541.22,596.26 564.44,601.74 587.67,607.21 610.89,612.68 634.11,549.53 657.33,549.53 680.56,549.53 703.78,549.53 727.00,549.53 750.22,549.53 773.44,549.53 796.67,549.53 819.89,549.53 843.11,549.53 866.33,549.53 889.56,549.53 912.78,549.53 936.00,549.53 959.22,549.53 982.44,549.53 1005.67,549.53 1028.89,549.53 1052.11,549.53 1075.33,549.53 1098.56,549.53 1121.78,549.53 1145.00,549.53" fill="none" stroke="#779be7" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123.22,454.62 146.44,460.09 169.67,465.56 192.89,471.04 216.11,476.51 239.33,481.98 262.56,487.45 285.78,492.92 309.00,498.39 332.22,503.86 355.44,509.33 378.67,514.80 401.89,520.27 425.11,525.74 448.33,531.21 471.56,536.68 494.78,542.15 518.00,547.62 541.22,553.09 564.44,558.56 587.67,564.03 610.89,569.50 634.11,574.97 657.33,580.45 680.56,585.92 703.78,591.39 727.00,596.86 750.22,602.33 773.44,607.80 796.67,613.27 819.89,618.74 843.11,624.21 866.33,629.68 889.56,635.15 912.78,640.62 936.00,549.53 959.22,549.53 982.44,549.53 1005.67,549.53 1028.89,549.53 1052.11,549.53 1075.33,549.53 1098.56,549.53 1121.78,549.53 1145.00,549.53" fill="none" stroke="#abc1ff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123.22,454.62 146.44,460.09 169.67,465.56 192.89,471.04 216.11,519.68 239.33,525.15 262.56,530.62 285.78,536.09 309.00,541.48 332.22,546.41 355.44,550.89 378.67,555.36 401.89,561.05 425.11,568.96 448.33,577.71 471.56,586.47 494.78,595.22 518.00,603.97 541.22,612.73 564.44,621.48 587.67,630.23 610.89,549.53 634.11,549.53 657.33,549.53 680.56,549.53 703.78,549.53 727.00,549.53 750.22,549.53 773.44,549.53 796.67,549.53 819.89,549.53 843.11,549.53 866.33,549.53 889.56,549.53 912.78,549.53 936.00,549.53 959.22,549.53 982.44,549.53 1005.67,549.53 1028.89,549.53 1052.11,549.53 1075.33,549.53 1098.56,549.53 1121.78,549.53 1145.00,549.53" fill="none" stroke="#e49851" stroke-width="3" stroke-dasharray="7 6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="123.22,454.62 146.44,460.09 169.67,465.56 192.89,471.04 216.11,476.51 239.33,481.98 262.56,487.45 285.78,492.92 309.00,498.39 332.22,503.86 355.44,509.33 378.67,514.80 401.89,520.27 425.11,525.74 448.33,531.21 471.56,536.68 494.78,542.04 518.00,546.91 541.22,551.36 564.44,555.90 587.67,561.80 610.89,569.94 634.11,578.69 657.33,587.45 680.56,596.20 703.78,604.95 727.00,613.71 750.22,622.46 773.44,631.21 796.67,639.96 819.89,648.72 843.11,657.47 866.33,666.22 889.56,549.53 912.78,549.53 936.00,549.53 959.22,549.53 982.44,549.53 1005.67,549.53 1028.89,549.53 1052.11,549.53 1075.33,549.53 1098.56,549.53 1121.78,549.53 1145.00,549.53" fill="none" stroke="#f7c27b" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="49" y="730" fill="#eef3fa" font-family="Segoe UI, sans-serif" font-size="15">Time after jump input (s) · Unity Play Mode, 50 Hz fixed steps</text></svg>

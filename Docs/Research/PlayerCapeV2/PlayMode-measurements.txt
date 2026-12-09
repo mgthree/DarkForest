@@ -1,0 +1,18 @@
+V1 short: height=0.637; apex=0.20; touchdown=0.46; impact=4.92; spring=-0.078..0.026; stretch max=1.12
+V1 long: height=1.250; apex=0.36; touchdown=0.72; impact=6.93; spring=-0.077..0.027; stretch max=1.13
+V2 short: height=0.638; apex=0.20; touchdown=0.42; impact=5.79; spring=-0.077..0.027; stretch max=1.13
+V2 long: height=1.251; apex=0.36; touchdown=0.66; impact=8.37; spring=-0.077..0.027; stretch max=1.13
+Direction reversal speeds: 4.374 to -2.251
+Inside actual tunnel: (13.22, 1.24) crouching=True blocked=True
+Cave from inner approach: (15.81, 0.83) standing=True
+Drop y=0.55: peak impact=3.08, spring=-0.049..0.016
+Drop y=1.80: peak impact=9.36, spring=-0.077..0.027
+Drop y=3.10: peak impact=13.13, spring=-0.077..0.027
+Arena 0.54 roof: (48.60, 0.31) block=True
+Roof exit/slope: (53.06, 1.16) stand=True
+Floating platform drop: (53.90, 1.42) grounded=True
+Steps after jump: (57.06, 1.11)
+Air turn velocity at reverse + .22s: -3.61
+Repeated jump takeoff speed: 6.81
+Scripted continuous entrance from outer start: (15.85, 0.83)
+Route best (15.85, 0.83) start jump frame 3 hold 3 second jump offset 17

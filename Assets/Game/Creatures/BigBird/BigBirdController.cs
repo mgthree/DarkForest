@@ -65,7 +65,8 @@ public sealed class BigBirdController : MonoBehaviour
         float lean = -filteredSpeed * travelTilt - (speed - filteredSpeed) * inertiaTilt;
         tilt = Mathf.Lerp(tilt, lean, blend);
         pose.BodyAssembly.localRotation = restRotation * Quaternion.Euler(0f, 0f,
-            Mathf.Clamp(tilt + (springActive ? bodySpring.VisualTilt : 0f), -maxBodyTilt, maxBodyTilt));
+            Mathf.Clamp(tilt + (springActive ? bodySpring.VisualTilt : 0f), -maxBodyTilt, maxBodyTilt)
+            + (springActive ? bodySpring.InteractionLean : 0f));
         if (springActive)
         {
             float alpha = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);

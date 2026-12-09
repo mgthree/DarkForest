@@ -70,6 +70,11 @@ public sealed class TerrainPerception : MonoBehaviour
 #if UNITY_EDITOR
     private void SampleInEditMode()
     {
+        if (this == null)
+        {
+            UnityEditor.EditorApplication.update -= SampleInEditMode;
+            return;
+        }
         if (!Application.IsPlaying(gameObject) && SampleWhenDue() && showGizmos)
             UnityEditor.SceneView.lastActiveSceneView?.Repaint();
     }

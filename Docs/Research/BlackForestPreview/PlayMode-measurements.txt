@@ -1,0 +1,21 @@
+isPlaying=True; pipeline=New Universal Render Pipeline Asset (UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset); paths=18
+terrain composite bounds = Center: (19.20, 1.84, 0.00), Extents: (19.20, 1.84, 0.00); capsule=(0.32, 0.62); start=(3.71, 1.36)
+Floating platform drop: (4.25, 1.83), grounded=True
+Left jump takeoff: (3.71, 1.36), grounded=True
+Left jump landing: (4.87, 1.87), grounded=True
+Left slope start: (2.82, 2.00), grounded=True
+Left slope descent: (4.04, 1.18), grounded=False
+Cave approach from x=9.8 ends at (9.92, 0.87), grounded=True
+Jump past cave approach debris: (11.14, 1.12), grounded=True
+Cave tunnel walk from x=11.45: (11.55, 1.19), grounded=True
+Central chamber drop: (15.50, 0.83), grounded=True
+Central chamber walk: (16.48, 0.84), grounded=True
+Right thin floor fast drop: (30.00, 0.47), grounded=True
+Right thin floor run: (33.77, 0.43), grounded=True
+Right exit lip jump: (40.14, -0.07), grounded=False
+Camera follows x=3.70 at (6.40, 3.60)
+Camera follows x=12.80 at (12.80, 3.60)
+Camera follows x=19.20 at (19.20, 3.60)
+Camera follows x=25.60 at (25.60, 3.60)
+Camera follows x=37.00 at (32.00, 3.60)
+Non-terrain non-player colliders: 0
