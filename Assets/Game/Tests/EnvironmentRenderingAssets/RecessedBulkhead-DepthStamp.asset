@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a70f645e869df3a4b8d46cf59f99b2f9, type: 3}
+  m_Name: RecessedBulkhead-DepthStamp
+  m_EditorClassIdentifier:
+  pixelsPerCell: 4
+  sections:
+  - depthOffset: 0
+    alphaMask: {fileID: 2800000, guid: c49a9936bc831419b7dc19e38ebf9bac, type: 3}
+    material: 1
+  - depthOffset: 2
+    alphaMask: {fileID: 2800000, guid: c6c2f02627933512570f5a70f4e4d92a, type: 3}
+    material: 1
+  - depthOffset: 6
+    alphaMask: {fileID: 2800000, guid: caa35b6113f40353497e3c02e01375bd, type: 3}
+    material: 1

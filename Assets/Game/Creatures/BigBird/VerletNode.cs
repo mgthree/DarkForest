@@ -11,6 +11,8 @@ public struct VerletNode
         PreviousPosition = position;
     }
 
+    internal void AddDisplacement(Vector2 displacement) => PreviousPosition -= displacement;
+
     internal void Integrate(Vector2 acceleration, float dtSquared, float retention)
     {
         Vector2 current = Position;

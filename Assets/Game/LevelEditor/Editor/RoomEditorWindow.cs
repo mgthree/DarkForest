@@ -187,6 +187,7 @@ public sealed partial class RoomEditorWindow : EditorWindow
                 using (new EditorGUI.DisabledScope(erase))
                     paintMaterial = EditorGUILayout.Popup("材质", paintMaterial, new[] { "材质 0", "材质 1", "材质 2", "材质 3" });
             }
+            DrawHangingFruitPlacements();
             GUILayout.Space(10);
             GUILayout.Label("输出与预览", EditorStyles.boldLabel);
             if (room != null)
@@ -239,6 +240,7 @@ public sealed partial class RoomEditorWindow : EditorWindow
         EditorGUI.DrawRect(image, new Color(0.18f, 0.20f, 0.23f));
         if (preview.Texture != null)
             GUI.DrawTexture(image, preview.Texture, ScaleMode.StretchToFill, true);
+        DrawHangingFruitMarkers(image);
         Vector2 pointer = Event.current.mousePosition;
         if (stampMode)
             DrawStampBounds(image);

@@ -1,4 +1,12 @@
-# 明日开发启动
+# 下次开发启动
+
+## 2026-12-09 交接
+
+1. 单独打开 [EnvironmentRenderingTest](../Assets/Game/Tests/EnvironmentRenderingTest.unity)，先看 [V0.3 三阶段验证](Research/EnvironmentRenderingV03/README.md) 与 [A/B/C 存储对照](Research/EnvironmentStorageV03/README.md)。默认运行路径仍是 C。第一轮九组 GPU 采样已保存，待在独立 Player 与更多原创素材下复测 B。
+2. 优先检查 B 的组内显露、DXT5 色差、动态角色遮挡和灯光。特殊物件确有需要时再增加附加切片。记录侧壁分带和细结构采样问题，暂不做正式迁移。
+3. 大鸟美术 V1.0 与 HangingFruit V0.1 已验收冻结。原测试场景和正式地图继续作为回归基线。统一三屏地编工具和旧场景间的全局灯重复仍待处理。
+
+完整收工记录见 [2026-12-09 开发日志](Devlogs/2026-12-09.md)。以下保留旧黑森林基线与入口。
 
 使用 Unity **2022.3.60f1c1** 打开工程，在项目窗口打开 [BlackForestRooms](../Assets/Game/Rooms/BlackForestRooms.unity)。进入播放模式后从 Room01 出生，用方向键或 A/D 移动、空格跳跃，沿 Room01 ⇄ Room02 ⇄ Room03 双向试玩。
 

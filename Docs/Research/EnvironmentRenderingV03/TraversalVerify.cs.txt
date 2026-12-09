@@ -1,0 +1,55 @@
+if(!Application.isPlaying)return "Play Mode inactive.";
+var world=GameObject.Find("Environment Room Traversal").GetComponent<RoomWorld>();
+var roomA=GameObject.Find("Environment room A").GetComponent<RoomArea>();
+var markerB=new SerializedObject(world).FindProperty("rooms").GetArrayElementAtIndex(1).objectReferenceValue as RoomArea;
+var doorA=roomA.GetComponentInChildren<RoomExit>(true);
+var doorB=markerB.GetComponentInChildren<RoomExit>(true);
+var spawnA=roomA.GetComponentInChildren<Game.EnvironmentRendering.EnvironmentFruitSpawner>();
+var spawnB=markerB.GetComponentInChildren<Game.EnvironmentRendering.EnvironmentFruitSpawner>(true);
+var player=GameObject.Find("Environment test player");
+var body=player.GetComponent<Rigidbody2D>();var health=player.GetComponent<Game.Player.PlayerHealth>();
+var pickup=player.GetComponent<Game.Player.HangingFruitInteractor>();
+var plant=spawnA.Plants[0];
+if(plant.HasFruit){
+ body.position=plant.Tip;body.transform.position=plant.Tip;body.velocity=Vector2.zero;Physics2D.SyncTransforms();
+ if(!pickup.TryPickNearest())return "Fruit wasn't within the test player's range.";
+}
+int hp=health.CurrentHealth;
+var grassy=GameObject.Find("Flexible grass patch 1").GetComponent<MeshFilter>().sharedMesh;
+var initialBlade=grassy.vertices[9];
+var initialFruit=spawnA.Plants[1].Tip;
+bool pass=true;
+int phase=0;
+float start=Time.realtimeSinceStartup;
+var check=new System.Text.StringBuilder();
+System.Action<RoomExit> send=e=>{
+ body.position=e.transform.position;body.transform.position=e.transform.position;
+ body.velocity=Vector2.zero;Physics2D.SyncTransforms();
+};
+EditorApplication.CallbackFunction callback=null;
+callback=()=>{
+ if(!Application.isPlaying||world==null){EditorApplication.update-=callback;return;}
+ if(Time.realtimeSinceStartup-start>8f){check.AppendLine("FAIL timed out at "+phase);phase=4;}
+ if(phase==0&&Time.realtimeSinceStartup-start>.45f){
+  check.AppendLine("Wind changed blade: "+(Vector3.Distance(initialBlade,grassy.vertices[9])>.0001f));
+  check.AppendLine("Wind changed untouched fruit tip: "+(Vector2.Distance(initialFruit,spawnA.Plants[1].Tip)>.0001f));
+  send(doorA);phase++;
+ }else if(phase==1&&world.CurrentRoom==markerB){
+  check.AppendLine("Room B created "+spawnB.Plants.Count+" fruits; A inactive "+!plant.gameObject.activeInHierarchy);
+  send(doorB);phase++;
+ }else if(phase==2&&world.CurrentRoom==roomA){
+  pass &= spawnA.Plants[0]==plant&&!plant.HasFruit&&hp==health.CurrentHealth;
+  send(doorA);phase++;
+ }else if(phase==3&&world.CurrentRoom==markerB){
+  send(doorB);phase++;
+ }else if(phase==4&&world.CurrentRoom==roomA){
+  check.AppendLine("Four real door triggers; picked state, instance and health retained: "+(pass&&spawnA.Plants[0]==plant&&!plant.HasFruit&&hp==health.CurrentHealth));
+  phase++;
+ }
+ if(phase<5&&Time.realtimeSinceStartup-start<=8f)return;
+ EditorApplication.update-=callback;
+ string path=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath),"Temp/EnvironmentV03Traversal.txt");
+ System.IO.File.WriteAllText(path,check.ToString());
+};
+EditorApplication.update+=callback;
+return true;

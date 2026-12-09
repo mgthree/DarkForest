@@ -1,0 +1,87 @@
+if (!Application.isPlaying || UnityEngine.SceneManagement.SceneManager.GetActiveScene().name!="EnvironmentRenderingTest")
+ return "Open EnvironmentRenderingTest in Play Mode first.";
+Application.runInBackground=true;
+var room=GameObject.Find("V0.3 Environment").GetComponent<Game.EnvironmentRendering.EnvironmentRoomRenderer>();
+var cam=Camera.main;
+var pilot=cam.GetComponent<Game.EnvironmentRendering.EnvironmentTestCamera>();
+var pilotSetup=new SerializedObject(pilot);
+pilotSetup.FindProperty("trackedLight").objectReferenceValue=null;
+pilotSetup.ApplyModifiedPropertiesWithoutUndo();
+var roomSetup=new SerializedObject(room);
+roomSetup.FindProperty("darkness").floatValue=.32f;
+roomSetup.ApplyModifiedPropertiesWithoutUndo();
+var lamp=roomSetup.FindProperty("lantern").objectReferenceValue as Transform;
+lamp.position=new Vector3(7.1f,2.5f,0);
+var earlierTarget=cam.targetTexture;
+var target=new RenderTexture(1280,720,24);
+cam.targetTexture=target;
+string directory=System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Application.dataPath),"Docs/Research/EnvironmentStorageV03");
+System.IO.Directory.CreateDirectory(directory);
+var csv=new System.Text.StringBuilder();
+csv.AppendLine("mode,view,camera_x,frames,visible_blocks,draw_calls,main_ms,gpu_ms,gpu_samples,texture_payload_bytes,unity_texture_bytes,albedo_format");
+var profiler=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal,"Main Thread",1);
+var calls=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"Draw Calls Count",1);
+var gpuRecorder=Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render,"GPU Frame Time",1);
+var frame=new FrameTiming[1];
+var plans=new[]{Game.EnvironmentRendering.EnvironmentRoomRenderer.StorageMode.VisibleSurface,
+ Game.EnvironmentRendering.EnvironmentRoomRenderer.StorageMode.DepthBands,
+ Game.EnvironmentRendering.EnvironmentRoomRenderer.StorageMode.SliceMeshes};
+string[] labels={"A","B","C"}, names={"Anchor","Seam","Third"};
+float[] positions={6.4f,12.8f,32f};
+var culture=System.Globalization.CultureInfo.InvariantCulture;
+float due=Time.realtimeSinceStartup+.7f, previousScale=Time.timeScale;
+int mode=0, view=0, count=0, gpuCount=0, last=-1;
+double cpu=0,draws=0,gpu=0,lastTimestamp=-1;
+bool ready=false;
+System.Action<string> capture=name=>{
+ var snapshot=new RenderTexture(1280,720,24);
+ var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+ var viewport=cam.rect;var active=RenderTexture.active;
+ try{
+  cam.targetTexture=snapshot;cam.rect=new Rect(0,0,1,1);cam.Render();RenderTexture.active=snapshot;
+  image.ReadPixels(new Rect(0,0,1280,720),0,0);image.Apply();
+  System.IO.File.WriteAllBytes(System.IO.Path.Combine(directory,name+".png"),image.EncodeToPNG());
+ }finally{
+  RenderTexture.active=active;cam.targetTexture=target;cam.rect=viewport;
+  UnityEngine.Object.Destroy(snapshot);UnityEngine.Object.Destroy(image);
+ }
+};
+EditorApplication.CallbackFunction poll=null;
+poll=()=>{
+ if(!Application.isPlaying||room==null){
+  EditorApplication.update-=poll;profiler.Dispose();calls.Dispose();gpuRecorder.Dispose();
+  UnityEngine.Object.Destroy(target);Time.timeScale=previousScale;return;
+ }
+ if(Time.realtimeSinceStartup<due||Time.frameCount==last)return;
+ last=Time.frameCount;
+ if(!ready){
+  ready=true;Time.timeScale=0;
+  room.SetStorage(plans[mode],100,true);pilot.SetCenter(positions[view]);
+  due=Time.realtimeSinceStartup+.45f;return;
+ }
+ FrameTimingManager.CaptureFrameTimings();
+ if(FrameTimingManager.GetLatestTimings(1,frame)>0&&frame[0].gpuFrameTime>0&&frame[0].frameStartTimestamp!=lastTimestamp){
+  lastTimestamp=frame[0].frameStartTimestamp;gpu+=frame[0].gpuFrameTime;gpuCount++;
+ }
+ if(profiler.Valid)cpu+=profiler.LastValue/1000000.0;
+ if(calls.Valid)draws+=calls.LastValue;
+ if(++count<90)return;
+ csv.AppendLine(string.Format(culture,"{0},{1},{2:F2},{3},{4},{5:F1},{6:F3},{7},{8},{9},{10},{11}",
+  labels[mode],names[view],positions[view],count,room.VisibleLayers,draws/count,cpu/count,
+  gpuCount>0?(gpu/gpuCount).ToString("F3",culture):"",gpuCount,
+  room.SampledTextureBytes,room.SampledUnityTextureBytes,room.CacheAlbedoFormat??"RGBA32 source"));
+ capture(labels[mode]+"-"+names[view]);
+ count=0;gpuCount=0;cpu=0;draws=0;gpu=0;
+ view++;
+ if(view==positions.Length){mode++;view=0;if(mode<plans.Length)room.SetStorage(plans[mode],100,true);}
+ if(mode==plans.Length){
+  EditorApplication.update-=poll;
+  System.IO.File.WriteAllText(System.IO.Path.Combine(directory,"Profiler.csv"),csv.ToString());
+  System.IO.File.WriteAllText(System.IO.Path.Combine(directory,"Recorder.txt"),
+   "frame timing enabled="+FrameTimingManager.IsFeatureEnabled()+"; GPU Frame Time recorder valid="+gpuRecorder.Valid+"; GPU="+SystemInfo.graphicsDeviceName);
+  profiler.Dispose();calls.Dispose();gpuRecorder.Dispose();cam.targetTexture=earlierTarget;
+  UnityEngine.Object.Destroy(target);Time.timeScale=previousScale;
+ }else{pilot.SetCenter(positions[view]);due=Time.realtimeSinceStartup+.45f;}
+};
+EditorApplication.update+=poll;
+return true;

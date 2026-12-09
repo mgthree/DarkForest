@@ -37,6 +37,14 @@ public sealed class RoomData : ScriptableObject, IRoomTerrainQuery
         [Range(0, 29)] public int depth;
     }
 
+    [Serializable]
+    public struct HangingFruitPlacement
+    {
+        public Vector2 anchorInCells;
+        [Min(0.1f)] public float hangingLengthInCells;
+        [Range(0, DepthCount - 1)] public int depth;
+    }
+
     [SerializeField] private Slice[] slices = new Slice[DepthCount];
     [SerializeField] private OutputSize output;
     [SerializeField] private Vector2 lightDirection = new Vector2(1f, -1f);
@@ -53,11 +61,13 @@ public sealed class RoomData : ScriptableObject, IRoomTerrainQuery
     [SerializeField, HideInInspector] private byte[] collisionCells;
     [SerializeField, HideInInspector] private Decoration[] decorations = Array.Empty<Decoration>();
     [SerializeField, HideInInspector] private List<StampInstance> stamps = new List<StampInstance>();
+    [SerializeField] private List<HangingFruitPlacement> hangingFruit = new List<HangingFruitPlacement>();
 
     public int OutputScale => output == OutputSize.Pixels960x540 ? 3 : 4;
     public OutputSize Resolution { get => output; set => output = value; }
     public IReadOnlyList<Decoration> Decorations => decorations;
     public IReadOnlyList<StampInstance> Stamps => stamps;
+    public IReadOnlyList<HangingFruitPlacement> HangingFruit => hangingFruit;
 
     public int AddStamp(StampInstance stamp)
     {

@@ -2663,6 +2663,7 @@ GameObject:
   - component: {fileID: 775458255}
   - component: {fileID: 775458254}
   - component: {fileID: 775458253}
+  - component: {fileID: 775458256}
   m_Layer: 0
   m_Name: BigBird
   m_TagString: Untagged
@@ -2749,6 +2750,7 @@ MonoBehaviour:
   inertiaTilt: 0.9
   maxBodyTilt: 1.2
   visualResponse: 5
+  acceptManualInput: 1
 --- !u!114 &775458247
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3060,6 +3062,116 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   confidenceHalfLife: 1.5
   retention: 7
+--- !u!114 &775458256
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 775458242}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95bae834a9a5cfe46951a78760ab7bce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  source:
+  - sprite: {fileID: 21300000, guid: ebd573b7a4abf3b9acf96708d4a9ca48, type: 3}
+    pivot: {x: 319, y: 251}
+  - sprite: {fileID: 21300000, guid: 6aec69a58d086699eb519fc4c4d51d53, type: 3}
+    pivot: {x: 319, y: 251}
+  - sprite: {fileID: 21300000, guid: 1cfa95ebf8ee5bf8546c8c45a7c70458, type: 3}
+    pivot: {x: 204, y: 160}
+  - sprite: {fileID: 21300000, guid: ec7b233213b558745cc0481592f6838c, type: 3}
+    pivot: {x: 153, y: 253}
+  - sprite: {fileID: 21300000, guid: 1185e36627cae9b1f9f0f729222ae404, type: 3}
+    pivot: {x: 185, y: 260}
+  - sprite: {fileID: 21300000, guid: 759a2251316b601e9ba2edf477c793d5, type: 3}
+    pivot: {x: 121, y: 275}
+  - sprite: {fileID: 21300000, guid: 957333b0d1044153b2ab69fb49195989, type: 3}
+    pivot: {x: 163, y: 277}
+  - sprite: {fileID: 21300000, guid: f5d3efaf19a439fb62f503f6db201759, type: 3}
+    pivot: {x: 189.5, y: 255.5}
+  - sprite: {fileID: 21300000, guid: 19cd947af521370b50f7189cdd0710c7, type: 3}
+    pivot: {x: 138, y: 297}
+  - sprite: {fileID: 21300000, guid: d5f7da86a8ea6eaac08aeaaa922856cb, type: 3}
+    pivot: {x: 195, y: 299}
+  - sprite: {fileID: 21300000, guid: 976a7e0524969ac21fdb00dd15ec1447, type: 3}
+    pivot: {x: 189.5, y: 255.5}
+  - sprite: {fileID: 21300000, guid: dde2e9b273521080ecd747ce8251de17, type: 3}
+    pivot: {x: 249, y: 242}
+  - sprite: {fileID: 21300000, guid: 6f2bb1126b35af5418e2d0b1da0b9d49, type: 3}
+    pivot: {x: 269, y: 257}
+  - sprite: {fileID: 21300000, guid: d08be87da02e9cd5cee715fd89abc2e9, type: 3}
+    pivot: {x: 250.5, y: 237.5}
+  - sprite: {fileID: 21300000, guid: d48846e878e5145403a8510bb905988d, type: 3}
+    pivot: {x: 249, y: 206}
+  - sprite: {fileID: 21300000, guid: eb4f2f176e11f145c0576a4fa8cf47e3, type: 3}
+    pivot: {x: 249, y: 206}
+  - sprite: {fileID: 21300000, guid: 3381cf84a0fe4c9af06137d6e69e9386, type: 3}
+    pivot: {x: 249, y: 206}
+  - sprite: {fileID: 21300000, guid: 70bb46b1d741797f25bac6365e2d3043, type: 3}
+    pivot: {x: 160, y: 145}
+  - sprite: {fileID: 21300000, guid: 62d5f1c91f6e01eaefd08ffa66540474, type: 3}
+    pivot: {x: 194, y: 135}
+  - sprite: {fileID: 21300000, guid: bbb06b54c92b43eb1b20f6a0656eb4fd, type: 3}
+    pivot: {x: 197, y: 104}
+  - sprite: {fileID: 21300000, guid: f552a3bb5fce59a73240f4c50af902ec, type: 3}
+    pivot: {x: 170, y: 114}
+  - sprite: {fileID: 21300000, guid: 42c8351989c969079eb88c5edfed4219, type: 3}
+    pivot: {x: 205, y: 225}
+  - sprite: {fileID: 21300000, guid: 1c20743e7fee0dd494fa1eb107b3d932, type: 3}
+    pivot: {x: 269, y: 165}
+  - sprite: {fileID: 21300000, guid: 5bbcbd49517e05fceb0ea43b301a0690, type: 3}
+    pivot: {x: 183, y: 188}
+  - sprite: {fileID: 21300000, guid: 9eb7e7414237dfc82c3a584417967f74, type: 3}
+    pivot: {x: 183, y: 188}
+  - sprite: {fileID: 21300000, guid: a83ee2ab5cf96d7a95a0b82438c24bdf, type: 3}
+    pivot: {x: 183, y: 188}
+  - sprite: {fileID: 21300000, guid: bb1bb63560d1b02236f4b0babc7b94c3, type: 3}
+    pivot: {x: 183, y: 188}
+  - sprite: {fileID: 21300000, guid: a265d9331a31adab19fbc20322af1a93, type: 3}
+    pivot: {x: 243, y: 136}
+  - sprite: {fileID: 21300000, guid: eafcb19bd9adfcbfa23c03992f734343, type: 3}
+    pivot: {x: 243, y: 136}
+  - sprite: {fileID: 21300000, guid: 2bed816d66c33dca43a0fedff25bc2ce, type: 3}
+    pivot: {x: 243, y: 136}
+  - sprite: {fileID: 21300000, guid: 889e49ae38b45b8457d632dadfa07992, type: 3}
+    pivot: {x: 243, y: 136}
+  pose: {fileID: 775458244}
+  legJoints:
+  - {fileID: 961526819}
+  - {fileID: 1439162419}
+  - {fileID: 2119194045}
+  - {fileID: 848232555}
+  - {fileID: 241422649}
+  - {fileID: 1917698527}
+  - {fileID: 1865602780}
+  - {fileID: 2110628554}
+  clawNodes:
+  - {fileID: 210656377}
+  - {fileID: 558239045}
+  - {fileID: 1823229621}
+  - {fileID: 523817847}
+  - {fileID: 1067690834}
+  - {fileID: 1490365052}
+  - {fileID: 6311606}
+  - {fileID: 867160341}
+  - {fileID: 536645719}
+  eyeLayers:
+  - {fileID: 182348885}
+  - {fileID: 44186898}
+  - {fileID: 94661064}
+  - {fileID: 1121355514}
+  - {fileID: 257709072}
+  - {fileID: 275757839}
+  - {fileID: 1403247754}
+  - {fileID: 711375198}
+  - {fileID: 960451039}
+  lanternBob: {fileID: 1557139158}
+  lanternLight: {fileID: 480136738}
+  spriteMaterial: {fileID: 2100000, guid: a97c105638bdf8b4a8650670310a4cd3, type: 2}
+  showSkeleton: 0
+  showLanternDust: 1
 --- !u!1 &829804226
 GameObject:
   m_ObjectHideFlags: 0

@@ -29,6 +29,15 @@ public sealed class VerletChain
 
     public void Step(Vector2 root, float dt, Vector2 gravity, float damping, float restStiffness,
         float bendStiffness, int iterations)
+        => Solve(root, dt, gravity, damping, restStiffness, bendStiffness, iterations, 1f, 1f);
+
+    public void StepWeighted(Vector2 root, float dt, Vector2 acceleration, float damping,
+        int iterations, float tipInverseMass, float lengthScale)
+        => Solve(root, dt, acceleration, damping, 0f, 0f, iterations,
+            Mathf.Max(.001f, tipInverseMass), Mathf.Max(.01f, lengthScale));
+
+    private void Solve(Vector2 root, float dt, Vector2 gravity, float damping, float restStiffness,
+        float bendStiffness, int iterations, float tipInverseMass, float lengthScale)
     {
         if (Count == 0 || dt <= 0f)
             return;
@@ -49,14 +58,24 @@ public sealed class VerletChain
         float bendCorrection = 1f - Mathf.Pow(1f - Mathf.Clamp01(bendStiffness), 1f / iterations);
         for (int pass = 0; pass < iterations; pass++)
         {
-            for (int i = 0; i < bendLengths.Length; i++)
-                Constrain(i, i + 2, bendLengths[i], bendCorrection);
+            if (bendCorrection != 0f)
+                for (int i = 0; i < bendLengths.Length; i++)
+                    Constrain(i, i + 2, bendLengths[i], bendCorrection);
             for (int i = 0; i < lengths.Length; i++)
-                Constrain(i, i + 1, lengths[i], 1f);
+                Constrain(i, i + 1, lengths[i] * lengthScale, 1f,
+                    i + 1 == Count - 1 ? tipInverseMass : 1f);
         }
     }
 
     public Vector2 Position(int index) => nodes[index].Position;
+    public Vector2 Velocity(int index, float dt) => dt > 0f
+        ? (nodes[index].Position - nodes[index].PreviousPosition) / dt : Vector2.zero;
+
+    public void AddVelocity(int index, Vector2 change, float dt)
+    {
+        if (index > 0 && dt > 0f)
+            nodes[index].AddDisplacement(change * dt);
+    }
 
     public Vector2 Interpolated(int index, float alpha) =>
         Vector2.Lerp(previousSolved[index], nodes[index].Position, alpha);
@@ -72,7 +91,7 @@ public sealed class VerletChain
         }
     }
 
-    private void Constrain(int first, int second, float length, float stiffness)
+    private void Constrain(int first, int second, float length, float stiffness, float secondWeight = 1f)
     {
         Vector2 delta = nodes[second].Position - nodes[first].Position;
         float currentLength = delta.magnitude;
@@ -84,7 +103,8 @@ public sealed class VerletChain
             nodes[second].Position -= correction;
             return;
         }
-        nodes[first].Position += correction * 0.5f;
-        nodes[second].Position -= correction * 0.5f;
+        float share = 1f / (1f + secondWeight);
+        nodes[first].Position += correction * share;
+        nodes[second].Position -= correction * (secondWeight * share);
     }
 }

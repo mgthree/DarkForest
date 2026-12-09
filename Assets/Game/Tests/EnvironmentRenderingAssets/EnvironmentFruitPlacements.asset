@@ -1,0 +1,142 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16b42cb107cfe9a4199148845cbc196f, type: 3}
+  m_Name: EnvironmentFruitPlacements
+  m_EditorClassIdentifier: 
+  slices:
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  - cells: 
+    hidden: 0
+    locked: 0
+  output: 0
+  lightDirection: {x: 1, y: -1}
+  projectionPixels: 4.25
+  paletteRows:
+  - serializedVersion: 2
+    rgba: 4283459663
+  - serializedVersion: 2
+    rgba: 4286170021
+  - serializedVersion: 2
+    rgba: 4285355035
+  - serializedVersion: 2
+    rgba: 4290687553
+  - serializedVersion: 2
+    rgba: 4280961141
+  - serializedVersion: 2
+    rgba: 4283344357
+  - serializedVersion: 2
+    rgba: 4285940881
+  - serializedVersion: 2
+    rgba: 4289627881
+  fogColor:
+    serializedVersion: 2
+    rgba: 4285155646
+  collisionMode: 0
+  collisionCells: 
+  decorations: []
+  stamps: []
+  hangingFruit:
+  - anchorInCells: {x: 72, y: 155}
+    hangingLengthInCells: 115
+    depth: 11
+  - anchorInCells: {x: 142, y: 155}
+    hangingLengthInCells: 107
+    depth: 12
+  - anchorInCells: {x: 212, y: 155}
+    hangingLengthInCells: 99
+    depth: 13

@@ -1,0 +1,120 @@
+var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+if (!Application.isPlaying || scene.path != "Assets/Game/Tests/EnvironmentRenderingTest.unity") return scene.path;
+Application.runInBackground = true;
+var room = GameObject.Find("V0.3 Environment").GetComponent<Game.EnvironmentRendering.EnvironmentRoomRenderer>();
+var camera = Camera.main;
+var pilot = camera.GetComponent<Game.EnvironmentRendering.EnvironmentTestCamera>();
+var props = new SerializedObject(room);
+var cameraProps = new SerializedObject(pilot);
+var light = props.FindProperty("lantern").objectReferenceValue as Transform;
+var pickup = GameObject.Find("Environment test player").GetComponent<Game.Player.HangingFruitInteractor>();
+var health = pickup.GetComponent<Game.Player.PlayerHealth>();
+var actor = GameObject.Find("BigBird V1 – depth test instance");
+var spawn = GameObject.Find("Room-data interactive plants").GetComponent<Game.EnvironmentRendering.EnvironmentFruitSpawner>();
+var body = pickup.GetComponent<Rigidbody2D>();
+var grass = GameObject.FindObjectsOfType<Game.EnvironmentRendering.EnvironmentGrass>();
+var previousTarget = camera.targetTexture;
+var profileTarget = new RenderTexture(1280,720,24);
+camera.targetTexture = profileTarget;
+string root = System.IO.Path.GetDirectoryName(Application.dataPath);
+string path = System.IO.Path.Combine(root, "Docs/Research/EnvironmentRenderingV03");
+var data = new System.Text.StringBuilder();
+data.AppendLine("phase,camera_x,visible_chunk_layers,cached_chunk_layers,occupied_depths,packed_grid_bytes,mean_main_thread_ms,mean_draw_calls,mean_gc_bytes,frames");
+var observations = new System.Text.StringBuilder();
+var main = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Internal, "Main Thread", 1);
+var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count", 1);
+var gc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame", 1);
+System.Action<int,bool,float> change=(view,lighting,dark)=>{
+ props.Update();
+ props.FindProperty("view").enumValueIndex=view;
+ props.FindProperty("dynamicLight").boolValue=lighting;
+ props.FindProperty("darkness").floatValue=dark;
+ props.ApplyModifiedPropertiesWithoutUndo();
+};
+System.Action<string,int,bool,float> shot=(name,view,lighting,dark)=>{
+ change(view,lighting,dark);
+ var rt=new RenderTexture(1280,720,24);
+ var image=new Texture2D(1280,720,TextureFormat.RGB24,false);
+ var old=camera.targetTexture;var active=RenderTexture.active;var oldRect=camera.rect;
+ try {
+  camera.targetTexture=rt;camera.rect=new Rect(0,0,1,1);camera.Render();RenderTexture.active=rt;
+  image.ReadPixels(new Rect(0,0,1280,720),0,0);image.Apply();
+  System.IO.File.WriteAllBytes(System.IO.Path.Combine(path,name+".png"),image.EncodeToPNG());
+ } finally {
+  camera.targetTexture=old;camera.rect=oldRect;RenderTexture.active=active;UnityEngine.Object.Destroy(rt);UnityEngine.Object.Destroy(image);
+ }
+};
+cameraProps.FindProperty("trackedLight").objectReferenceValue=null;
+cameraProps.ApplyModifiedPropertiesWithoutUndo();
+actor.SetActive(false);spawn.gameObject.SetActive(false);pickup.gameObject.SetActive(false);
+foreach(var tuft in grass)tuft.gameObject.SetActive(false);
+pilot.SetCenter(6.4f);change(0,false,0f);
+Vector3 originalLamp = new Vector3(7.1f,2.5f,0f);
+int step=0, samples=0, last=Time.frameCount;
+float due=Time.realtimeSinceStartup+.5f;
+double mainTotal=0, drawTotal=0, gcTotal=0;
+var invariant=System.Globalization.CultureInfo.InvariantCulture;
+EditorApplication.CallbackFunction tick=null;
+tick=()=>{
+ if(!EditorApplication.isPlaying||room==null){
+  EditorApplication.update-=tick;main.Dispose();draws.Dispose();gc.Dispose();
+  if(camera!=null)camera.targetTexture=previousTarget;
+  UnityEngine.Object.Destroy(profileTarget);return;
+ }
+ if(Time.frameCount==last||Time.realtimeSinceStartup<due)return;
+ last=Time.frameCount;
+ mainTotal+=main.Valid&&main.Count>0?main.LastValue/1000000.0:0.0;
+ drawTotal+=draws.Valid&&draws.Count>0?draws.LastValue:0.0;
+ gcTotal+=gc.Valid&&gc.Count>0?gc.LastValue:0.0;
+ if(++samples<60)return;
+ data.AppendLine(string.Format(invariant,"{0},{1:F2},{2},{3},{4},{5},{6},{7},{8},{9}",
+  step,camera.transform.position.x,room.VisibleLayers,room.CachedLayers,room.OccupiedDepths,room.PackedGridBytes,
+  main.Valid&&main.Count>0?(mainTotal/samples).ToString("F3",invariant):"",
+  draws.Valid&&draws.Count>0?(drawTotal/samples).ToString("F1",invariant):"",
+  gc.Valid&&gc.Count>0? (gcTotal/samples).ToString("F0",invariant):"",samples));
+ samples=0;mainTotal=drawTotal=gcTotal=0;due=Time.realtimeSinceStartup+.5f;
+ switch(step++){
+  case 0:
+   shot("01-Static",0,false,0f);shot("01-Depth",1,false,0f);shot("01-Shadows",2,false,0f);
+   shot("01-Albedo",5,false,0f);change(0,false,0f);pilot.SetCenter(12.8f);
+   break;
+  case 1:
+   shot("01-Across-Seam",0,false,0f);pilot.SetCenter(6.4f);actor.SetActive(true);
+   light.position=originalLamp;change(0,true,.43f);
+   break;
+  case 2:
+   shot("02-Lantern-Surface",0,true,.43f);shot("02-Lantern-Visibility",6,true,.43f);
+   shot("02-Normals",3,true,.43f);shot("02-Data",4,true,.43f);
+   light.position=new Vector3(9.25f,4.2f,0f);change(0,true,.43f);
+   break;
+  case 3:
+   shot("02-Alternate-Light",0,true,.43f);
+   spawn.gameObject.SetActive(true);pickup.gameObject.SetActive(true);
+   foreach(var tuft in grass)tuft.gameObject.SetActive(true);
+   light.position=originalLamp;change(0,true,.14f);
+   break;
+  case 4:
+   shot("03-Wind-and-Fruit",0,true,.14f);
+   var plant=spawn.Plants[0];
+   observations.AppendLine("Room data spawned "+spawn.Plants.Count+" plants; foliage patches "+grass.Length);
+   body.position=plant.Tip;body.transform.position=plant.Tip;body.velocity=Vector2.zero;Physics2D.SyncTransforms();
+   bool picked=pickup.TryPickNearest();
+   observations.AppendLine("Picked via shared E handler: "+picked+"; health: "+health.CurrentHealth);
+   spawn.gameObject.SetActive(false);spawn.gameObject.SetActive(true);
+   observations.AppendLine("Reactivate: same instance "+(spawn.Plants[0]==plant)+"; picked state retained "+!plant.HasFruit);
+   break;
+  case 5:
+   shot("03-After-Pick",0,true,.14f);
+   pilot.SetCenter(32f);
+   break;
+  case 6:
+   shot("03-Third-Screen",0,true,.14f);
+   EditorApplication.update-=tick;main.Dispose();draws.Dispose();gc.Dispose();
+   camera.targetTexture=previousTarget;UnityEngine.Object.Destroy(profileTarget);
+   System.IO.File.WriteAllText(System.IO.Path.Combine(path,"Measurements.csv"),data.ToString());
+   System.IO.File.WriteAllText(System.IO.Path.Combine(root,"Temp/EnvironmentV03Verification.txt"),observations.ToString());
+   break;
+ }
+};
+EditorApplication.update+=tick;
+return "Started 3-stage sampling";
